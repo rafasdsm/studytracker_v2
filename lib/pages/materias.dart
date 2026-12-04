@@ -1,139 +1,121 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/model/localbank.dart';
-import 'package:studytracker_v2/model/models.dart';
-import 'package:studytracker_v2/pages/materiadetail.dart';
-import 'package:studytracker_v2/pages/materiaform.dart';
+import 'package:studytracker_v2/pages/materias_input.dart';
 
-class MateriasPage extends StatelessWidget {
-  MateriasPage({super.key});
+class MateriasPage extends StatefulWidget {
+  const MateriasPage({super.key});
 
-  AppSession _session = AppSession();
+  @override
+  State<MateriasPage> createState() => _MateriasPageState();
+}
+
+class _MateriasPageState extends State<MateriasPage> {
+  final AppSession _session = AppSession();
+
+  List<Padding> generate_materia_card() {
+    List<Padding> containers = [];
+    for (var materia in _session.materias) {
+      print('a');
+      containers.add(
+        materiacontainer(
+          materia.nome,
+          materia.mediamaxima,
+          materia.media(),
+          materia.faltas(),
+          materia.limite_falta,
+          materia.status,
+        ),
+      );
+    }
+    return containers;
+  }
 
   @override
   Widget build(BuildContext context) {
-    List<GestureDetector> _materiacontainerlist = [];
-
-    for (var materia in _session.materias) {
-      materia.check_status();
-      _materiacontainerlist.add(materiacontainer(context, materia));
-    }
-
+    List<Padding> materiacontainerlist = generate_materia_card();
     return Scaffold(
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => MateriaFormPage()),
-        ),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => MateriasInput()),
+          );
+        },
         child: Icon(Icons.add),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            spacing: 30,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: _materiacontainerlist,
-          ),
+        child: Column(
+          spacing: 20,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: materiacontainerlist,
         ),
       ),
     );
   }
 
-  GestureDetector materiacontainer(context, Materia _materia) {
-    _materia.check_status();
-    String _nome = _materia.nome;
-    String _professor = _materia.professor;
-    double nota = _materia.gerar_media();
-    double nota_minima = _materia.media_minima;
-    int falta = _materia.return_falta();
-    int limite_falta = _materia.falta_limite;
-    Icon status_icon = _materia.status_icon;
-    // trata caso o status fique bichado
-    // ReprovadoNota
-    String _status = _materia.status.name;
-    String status = "";
-
-    if (_status == "ReprovadoNota") {
-      status = "Reprovado por nota";
-    } else if (_status == "ReprovadoFalta") {
-      status = "Reprovado por falta";
-    } else if (_status == "PerigoFalta") {
-      status = "Perigo reprovar por falta";
-    } else {
-      status = _status;
-    }
-
-    // se a pessoa passou da média mínima, mostra a média máxima = 10
-    if (nota >= nota_minima) {
-      nota_minima = 10;
-    }
-
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => MateriaDetailPage(_materia)),
-        );
-      },
-      child: Padding(
-        padding: EdgeInsets.only(left: 30, right: 30),
-        child: Container(
-          decoration: BoxDecoration(
-            border: BoxBorder.all(color: Colors.black, width: 1),
-            borderRadius: BorderRadius.circular(30),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(15),
-            child: Column(
-              children: [
-                Text(_nome, style: TextStyle(fontSize: 20)),
-                Text(_professor, style: TextStyle(fontSize: 15)),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Nota: $nota/$nota_minima",
-                      style: TextStyle(fontSize: 18),
-                    ),
-                    Spacer(),
-                    Text(
-                      "Faltas: $falta/$limite_falta",
-                      style: TextStyle(fontSize: 18),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 10),
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    color: Colors.grey.shade300,
+  Padding materiacontainer(
+    String materianome,
+    double notaMaxima,
+    double nota,
+    int faltas,
+    int limitefalta,
+    String status,
+  ) {
+    Map<String, Icon> statusIcon = {
+      "cursando": Icon(Icons.check_circle, color: Colors.green),
+      "reprovado": Icon(Icons.close_rounded, color: Colors.red),
+      "perigo": Icon(Icons.warning_rounded, color: Colors.orange),
+    };
+    Icon? statusSelected = statusIcon[status.toLowerCase()];
+    return Padding(
+      padding: const EdgeInsets.only(left: 30, right: 30),
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.black),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        alignment: Alignment.center,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            spacing: 20,
+            children: [
+              Text(
+                materianome,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 50,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Column(
+                    children: [
+                      Text(
+                        "Notas",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text("${nota}/${notaMaxima}"),
+                    ],
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.all(5),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      spacing: 10,
-                      children: [
-                        status_icon,
-                        Text("${status}", style: TextStyle(fontSize: 18)),
-                      ],
-                    ),
+                  Column(
+                    children: [
+                      Text(
+                        "Faltas",
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text("${faltas}/${limitefalta}"),
+                    ],
                   ),
-                ),
-                SizedBox(height: 10),
-                Center(
-                  child: Text(
-                    "Clique para mais detalhes",
-                    style: TextStyle(
-                      fontSize: 15,
-                      decoration: TextDecoration.underline,
-                      color: Colors.deepPurpleAccent,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+                ],
+              ),
+              Row(
+                spacing: 10,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [?statusSelected, Text(status)],
+              ),
+            ],
           ),
         ),
       ),

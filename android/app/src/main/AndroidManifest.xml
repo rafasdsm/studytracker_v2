@@ -3,6 +3,9 @@
         android:label="studytracker_v2"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3563715247594837~3198015450"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

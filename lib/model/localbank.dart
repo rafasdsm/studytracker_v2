@@ -6,13 +6,13 @@ class AppSession {
 
   // Private named constructor
   AppSession._();
-
   List<Materia> materias = [];
-  int selectedpage = 0;
 
-  double presencaminima = 0.25;
-  double notamaxima = 10;
-  int mediaminima = 7;
+  void insert_materia(Materia materia) {
+    materia.id = materias.length+1;
+    materias.add(materia);
+    print("Materia Adicionada: ${materia.nome}");
+  }
 
   // Factory constructor that ensures only one instance
   factory AppSession() {
