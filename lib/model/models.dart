@@ -17,30 +17,17 @@ class Materia {
   late int limite_falta;
   double percentual_falta = 0.25;
   String status = StatusIcon.Cursando.name;
+  Map<String, bool> diasaula;
 
   double media() {
+    if (notas.isEmpty) return 0;
     double somanota = 0;
     double somapeso = 0;
-    double media = 0;
-    if (notas.isNotEmpty) {
-      for (Nota nota in notas) {
-        List<double> notalist = [];
-        int cont = 0;
-        if (cont <= 2) {
-          notalist.add(nota.nota);
-          cont++;
-        } else {
-          somanota += notalist[0] * notalist[1];
-          cont = 0;
-        }
-      }
-      for (Nota nota in notas) {
-        somapeso += nota.peso;
-      }
-
-      media = (somanota / somapeso).floorToDouble();
+    for (final n in notas) {
+      somanota += n.nota * n.peso;
+      somapeso += n.peso;
     }
-    return media;
+    return somapeso == 0 ? 0 : somanota / somapeso;
   }
 
   int faltas() {
@@ -62,6 +49,7 @@ class Materia {
     required this.mediaminima,
     required this.nome,
     required this.professor,
+    required this.diasaula,
   }) {
     notas = [];
     presencas = [];
@@ -88,6 +76,7 @@ class Nota {
   int peso;
   double nota;
   String tipo;
+  DateTime data;
 
   Nota({
     required this.materia_id,
@@ -95,5 +84,6 @@ class Nota {
     required this.peso,
     required this.nota,
     required this.tipo,
+    required this.data
   });
 }

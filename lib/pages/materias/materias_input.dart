@@ -79,6 +79,7 @@ class _MateriasInputState extends State<MateriasInput> {
         cargadiaria: cargadiaria,
         cargatotal: cargatotal,
         mediaminima: media,
+        diasaula: _selectedDays,
       );
       _session.insert_materia(_materia);
       Navigator.pop(context);
@@ -88,11 +89,7 @@ class _MateriasInputState extends State<MateriasInput> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 1,
-        shadowColor: Colors.transparent,
-      ),
+      appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -223,7 +220,7 @@ class _MateriasInputState extends State<MateriasInput> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       crossAxisAlignment: CrossAxisAlignment.center,
-      spacing: 50,
+      spacing: 30,
       children: children,
     );
   }
