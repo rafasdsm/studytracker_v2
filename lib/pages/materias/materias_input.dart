@@ -196,20 +196,20 @@ class _MateriasInputState extends State<MateriasInput> {
     );
   }
 
-  GestureDetector daybtn(Color _cor, String _dia) {
+  GestureDetector daybtn(Color cor, String dia) {
     return GestureDetector(
       onTap: () {
-        _toggleday(_dia);
+        _toggleday(dia);
         _checksave();
       },
       child: Container(
         decoration: BoxDecoration(
-          color: _selectedDays[_dia] == true ? _cor : Colors.grey,
+          color: _selectedDays[dia] == true ? cor : Colors.grey,
           borderRadius: BorderRadius.circular(30),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         child: Text(
-          _dia,
+          dia,
           style: const TextStyle(color: Colors.white, fontSize: 17),
         ),
       ),

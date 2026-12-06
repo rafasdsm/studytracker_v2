@@ -15,7 +15,7 @@ class MateriasPage extends StatefulWidget {
 class _MateriasPageState extends State<MateriasPage> {
   final AppSession _session = AppSession();
 
-  List<GestureDetector> generate_materia_card() {
+  List<GestureDetector> generateMateriaCard() {
     List<GestureDetector> containers = [];
     for (Materia materia in _session.materias) {
       containers.add(materiacontainer(materia));
@@ -45,7 +45,7 @@ class _MateriasPageState extends State<MateriasPage> {
               child: Column(
                 spacing: 20,
                 crossAxisAlignment: CrossAxisAlignment.center,
-                children: generate_materia_card(),
+                children: generateMateriaCard(),
               ),
             ),
           );

@@ -1,11 +1,10 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/model/models.dart';
 
 class MateriaPage extends StatefulWidget {
   final Materia selectedmateria;
-  MateriaPage({super.key, required this.selectedmateria});
+  const MateriaPage({super.key, required this.selectedmateria});
 
   @override
   State<MateriaPage> createState() => _MateriaPageState();
@@ -25,10 +24,9 @@ class _MateriaPageState extends State<MateriaPage> {
 
   @override
   Widget build(BuildContext context) {
-    Materia _materia = widget.selectedmateria;
+    Materia materia = widget.selectedmateria;
     return Scaffold(
       floatingActionButton: SpeedDial(
-        child: Icon(Icons.more_vert),
         children: [
           SpeedDialChild(
             child: Icon(Icons.add, color: Colors.white),
@@ -46,36 +44,37 @@ class _MateriaPageState extends State<MateriaPage> {
             backgroundColor: Colors.yellow,
           ),
         ],
+        child: Icon(Icons.more_vert),
       ),
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: Text(_materia.nome),
+        title: Text(materia.nome),
         centerTitle: true,
       ),
       body: SafeArea(
         child: Column(
           children: [
-            notapresencacards(_materia),
+            notapresencacards(materia),
             SizedBox(height: 20),
             Text(
               "Dias de aula",
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             Visibility(
-              visible: _materia.diasaula.containsValue(true) == true
+              visible: materia.diasaula.containsValue(true) == true
                   ? true
                   : false,
-              child: diascontainer(_materia),
+              child: diascontainer(materia),
             ),
             SizedBox(height: 20),
-            selectcontainer(_materia),
+            selectcontainer(materia),
             ValueListenableBuilder<int>(
               valueListenable: selected,
               builder: (context, value, child) {
-                List<Padding> add_notas() {
+                List<Padding> addNotas() {
                   List<Padding> notas = [];
-                  for (Nota i in _materia.notas) {
+                  for (Nota i in materia.notas) {
                     String data =
                         "${i.data.day}/${i.data.month}/${i.data.year}";
                     notas.add(notalistcard(i.tipo, data, i.peso, i.nota));
@@ -83,9 +82,9 @@ class _MateriaPageState extends State<MateriaPage> {
                   return notas;
                 }
 
-                List<Padding> add_faltas() {
+                List<Padding> addFaltas() {
                   List<Padding> faltas = [];
-                  for (Presenca i in _materia.presencas) {
+                  for (Presenca i in materia.presencas) {
                     if (i.tipo == PresencaTipo.Falta ||
                         i.tipo == PresencaTipo.Falta_Justificada) {
                       String data =
@@ -100,7 +99,7 @@ class _MateriaPageState extends State<MateriaPage> {
                   height: 500,
                   child: SingleChildScrollView(
                     child: Column(
-                      children: value == 0 ? add_notas() : add_faltas(),
+                      children: value == 0 ? addNotas() : addFaltas(),
                     ),
                   ),
                 );
@@ -171,22 +170,22 @@ class _MateriaPageState extends State<MateriaPage> {
     );
   }
 
-  Row notapresencacards(Materia _materia) {
+  Row notapresencacards(Materia materia) {
     return Row(
       children: [
         SizedBox(width: 10),
-        notacard(_materia),
+        notacard(materia),
         SizedBox(width: 10),
-        presencacard(_materia),
+        presencacard(materia),
       ],
     );
   }
 
-  SingleChildScrollView diascontainer(Materia _materia) {
+  SingleChildScrollView diascontainer(Materia materia) {
     int cont = 0;
     List<Container> diaslist = [];
-    for (var i in _materia.diasaula.keys) {
-      if (_materia.diasaula[i] == true) {
+    for (var i in materia.diasaula.keys) {
+      if (materia.diasaula[i] == true) {
         diaslist.add(dayscard(i, _daycolors[cont]));
       }
       cont++;
@@ -261,10 +260,10 @@ class _MateriaPageState extends State<MateriaPage> {
     );
   }
 
-  Padding selectcontainer(Materia _materia) {
-    int notas = _materia.notas.length;
-    int faltas = _materia.faltas();
-    Color _grey = Colors.grey.shade300;
+  Padding selectcontainer(Materia materia) {
+    int notas = materia.notas.length;
+    int faltas = materia.faltas();
+    Color grey = Colors.grey.shade300;
     return Padding(
       padding: const EdgeInsets.only(left: 10, right: 10),
       child: Container(
@@ -290,7 +289,7 @@ class _MateriaPageState extends State<MateriaPage> {
                   height: 80,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    color: selected.value == 0 ? Colors.white : _grey,
+                    color: selected.value == 0 ? Colors.white : grey,
                   ),
                   alignment: Alignment.center,
                   child: Text("Notas($notas)", style: TextStyle(fontSize: 20)),
@@ -308,11 +307,11 @@ class _MateriaPageState extends State<MateriaPage> {
                   height: 80,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    color: selected.value == 1 ? Colors.white : _grey,
+                    color: selected.value == 1 ? Colors.white : grey,
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    "Faltas(${_materia.faltas()})",
+                    "Faltas($faltas)",
                     style: TextStyle(fontSize: 20),
                   ),
                 ),
@@ -337,15 +336,15 @@ class _MateriaPageState extends State<MateriaPage> {
     );
   }
 
-  Container presencacard(Materia _materia) {
-    double _percentual = (_materia.faltas() / _materia.limite_falta);
+  Container presencacard(Materia materia) {
+    double percentual = (materia.faltas() / materia.limite_falta);
     Color status = Colors.green;
     // se o percentual for maior que 50% e menor ou igual a 60%
     // status amarelo
     // se for maior que 60% fica vermelho
-    if ((_percentual * 100) >= 50 && (_percentual * 100) <= 60) {
+    if ((percentual * 100) >= 50 && (percentual * 100) <= 60) {
       status = Colors.yellow;
-    } else if ((_percentual * 100) > 60) {
+    } else if ((percentual * 100) > 60) {
       status = Colors.red;
     }
     return Container(
@@ -368,7 +367,7 @@ class _MateriaPageState extends State<MateriaPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  _materia.faltas().toString(),
+                  materia.faltas().toString(),
                   style: TextStyle(
                     fontSize: 30,
                     color: status,
@@ -376,7 +375,7 @@ class _MateriaPageState extends State<MateriaPage> {
                   ),
                 ),
                 Text(
-                  "/${_materia.limite_falta}",
+                  "/${materia.limite_falta}",
                   style: TextStyle(fontSize: 15),
                 ),
               ],
@@ -385,7 +384,7 @@ class _MateriaPageState extends State<MateriaPage> {
               height: 10,
               child: LinearProgressIndicator(
                 borderRadius: BorderRadius.circular(30),
-                value: _percentual,
+                value: percentual,
                 color: status,
               ),
             ),
@@ -395,7 +394,7 @@ class _MateriaPageState extends State<MateriaPage> {
     );
   }
 
-  Container notacard(Materia _materia) {
+  Container notacard(Materia materia) {
     return Container(
       width: 200,
       decoration: BoxDecoration(
@@ -417,17 +416,17 @@ class _MateriaPageState extends State<MateriaPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  "${_materia.media().ceil()}",
+                  "${materia.media().ceil()}",
                   style: TextStyle(
                     fontSize: 30,
                     color: Colors.deepPurpleAccent,
                   ),
                 ),
-                Text("/${_materia.mediamaxima}"),
+                Text("/${materia.mediamaxima}"),
               ],
             ),
             Text(
-              "Média mínima: ${_materia.mediaminima}",
+              "Média mínima: ${materia.mediaminima}",
               style: TextStyle(fontSize: 15),
             ),
           ],
