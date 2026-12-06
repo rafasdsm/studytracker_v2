@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/components/bottomnavigator.dart';
 import 'package:studytracker_v2/model/localbank.dart';
 import 'package:studytracker_v2/model/models.dart';
+import 'package:studytracker_v2/pages/materias/materias.dart';
 
 class HomePage extends StatefulWidget {
   HomePage({super.key});
@@ -77,6 +78,58 @@ class _HomePageState extends State<HomePage> {
               // ainda falta implementação
               nextevent(),
               SizedBox(height: 20),
+
+              Padding(
+                padding: const EdgeInsets.only(left: 14, right: 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      "Visão por matéria",
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        _session.pageindex = 1;
+                        Navigator.push(
+                          context,
+                          PageRouteBuilder(
+                            pageBuilder: (
+                              context,
+                              animation,
+                              secondaryAnimation,
+                            ) => MateriasPage(),
+                            transitionDuration: Duration.zero,
+                            reverseTransitionDuration: Duration.zero,
+                          ),
+                        );
+                      },
+                      child: Row(
+                        children: [
+                          Text(
+                            "Saiba Mais",
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.deepPurpleAccent,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_right_alt_outlined,
+                            size: 20,
+                            color: Colors.deepPurpleAccent,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               SizedBox(
                 height: 500,
                 child: ListView.builder(
