@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/components/bottomnavigator.dart';
 import 'package:studytracker_v2/model/localbank.dart';
 import 'package:studytracker_v2/model/models.dart';
+import 'package:studytracker_v2/pages/materias/materiapage.dart';
 import 'package:studytracker_v2/pages/materias/materias.dart';
 
 class HomePage extends StatefulWidget {
@@ -69,6 +70,7 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             children: [
               // ainda falta implementação
+              // obs: o texto transbordoa para fora do container no meu celular
               warningcard(),
               SizedBox(height: 20),
               gridmaincontainer(),
@@ -129,16 +131,9 @@ class _HomePageState extends State<HomePage> {
                 child: ListView.builder(
                   itemCount: _session.materias.length,
                   itemBuilder: (context, index) {
-                    List<Padding> materiacards = [];
+                    List<GestureDetector> materiacards = [];
                     for (Materia materia in _session.materias) {
-                      materiacards.add(
-                        materiacard(
-                          materia.nome,
-                          materia.media(),
-                          materia.faltas(),
-                          materia.limite_falta,
-                        ),
-                      );
+                      materiacards.add(materiacard(materia));
                     }
                     return Column(children: materiacards);
                   },
@@ -217,12 +212,11 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Padding materiacard(
-    String materianome,
-    double media,
-    int faltas,
-    int limitefalta,
-  ) {
+  GestureDetector materiacard(Materia materia) {
+    String materianome = materia.nome;
+    double media = materia.media();
+    int faltas = materia.faltas();
+    int limitefalta = materia.limite_falta;
     double porcentagem = ((faltas / limitefalta) * 100).floorToDouble();
     List<Color> status = [Colors.green, Colors.yellow, Colors.red];
     Color _status = status[0];
@@ -246,35 +240,48 @@ class _HomePageState extends State<HomePage> {
     }
     */
 
-    return Padding(
-      padding: const EdgeInsets.all(15),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(
-                materianome,
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-              ),
-              Text(
-                media.ceilToDouble().toString(),
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-              ),
-            ],
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          PageRouteBuilder(
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                MateriaPage(selectedmateria: materia),
+            transitionDuration: Duration.zero,
+            reverseTransitionDuration: Duration.zero,
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text("Faltas: $faltas de $limitefalta"),
-              Text("$porcentagem%"),
-            ],
-          ),
-          SizedBox(height: 10),
-          LinearProgressIndicator(value: (porcentagem / 100), color: _status),
-        ],
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  materianome,
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                ),
+                Text(
+                  media.ceilToDouble().toString(),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                ),
+              ],
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text("Faltas: $faltas de $limitefalta"),
+                Text("$porcentagem%"),
+              ],
+            ),
+            SizedBox(height: 10),
+            LinearProgressIndicator(value: (porcentagem / 100), color: _status),
+          ],
+        ),
       ),
     );
   }

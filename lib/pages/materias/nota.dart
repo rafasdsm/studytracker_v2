@@ -1,11 +1,9 @@
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/model/models.dart';
 
 class NotaFaltaInputPage extends StatefulWidget {
-  Materia materia;
-  NotaFaltaInputPage({super.key, required this.materia});
+  final Materia materia;
+  const NotaFaltaInputPage({super.key, required this.materia});
 
   @override
   State<NotaFaltaInputPage> createState() => _NotaFaltaInputPageState();
@@ -22,9 +20,9 @@ class _NotaFaltaInputPageState extends State<NotaFaltaInputPage> {
     "Falta não justificada",
   );
 
-  TextEditingController _notavalor = TextEditingController();
+  final TextEditingController _notavalor = TextEditingController();
   ValueNotifier<DateTime> dataprova = ValueNotifier<DateTime>(DateTime.now());
-  TextEditingController _peso = TextEditingController();
+  final TextEditingController _peso = TextEditingController();
   ValueNotifier<String> tiponota = ValueNotifier<String>("Prova");
 
   ValueNotifier<bool> cansave = ValueNotifier<bool>(false);
@@ -40,7 +38,7 @@ class _NotaFaltaInputPageState extends State<NotaFaltaInputPage> {
 
   @override
   Widget build(BuildContext context) {
-    Future<void> _selectdate() async {
+    Future<void> selectdate() async {
       DateTime? inp = await showDatePicker(
         context: context,
         firstDate: DateTime(1900),
@@ -54,7 +52,6 @@ class _NotaFaltaInputPageState extends State<NotaFaltaInputPage> {
           } else {
             datafalta.value = inp;
           }
-          ;
         });
       }
     }
@@ -72,9 +69,9 @@ class _NotaFaltaInputPageState extends State<NotaFaltaInputPage> {
               builder: (context, value, child) {
                 // se estiver selecionado "Nota"
                 if (value == true) {
-                  return notainput(_selectdate);
+                  return notainput(selectdate);
                 } else {
-                  return faltainput(_selectdate);
+                  return faltainput(selectdate);
                 }
               },
             ),
@@ -84,7 +81,7 @@ class _NotaFaltaInputPageState extends State<NotaFaltaInputPage> {
     );
   }
 
-  Column faltainput(Future<void> Function() _selectdate) {
+  Column faltainput(Future<void> Function() selectdate) {
     List<String> options = ["Falta não justificada", "Falta justificada"];
     return Column(
       children: [
@@ -92,7 +89,7 @@ class _NotaFaltaInputPageState extends State<NotaFaltaInputPage> {
           padding: const EdgeInsets.only(left: 20, right: 20),
           child: SizedBox(
             child: GestureDetector(
-              onTap: _selectdate,
+              onTap: selectdate,
               child: Container(
                 height: 50,
                 alignment: Alignment.center,
@@ -124,7 +121,7 @@ class _NotaFaltaInputPageState extends State<NotaFaltaInputPage> {
                 isExpanded: true,
                 value: _tipofalta,
                 items: options.map((e) {
-                  return DropdownMenuItem(child: Text(e), value: e);
+                  return DropdownMenuItem(value: e, child: Text(e));
                 }).toList(),
                 onChanged: (value) {
                   if (value != null) {
@@ -160,7 +157,7 @@ class _NotaFaltaInputPageState extends State<NotaFaltaInputPage> {
     );
   }
 
-  Padding notainput(Future<void> Function() _selectdate) {
+  Padding notainput(Future<void> Function() selectdate) {
     void checksave() {
       if (_notavalor.text.isNotEmpty && _peso.text.isNotEmpty) {
         if (int.parse(_peso.text) > 0) {
@@ -210,7 +207,7 @@ class _NotaFaltaInputPageState extends State<NotaFaltaInputPage> {
                   isExpanded: true,
                   value: _tiponota,
                   items: options.map((e) {
-                    return DropdownMenuItem(child: Text(e), value: e);
+                    return DropdownMenuItem(value: e, child: Text(e));
                   }).toList(),
                   onChanged: (value) {
                     if (value != null) {
@@ -224,21 +221,19 @@ class _NotaFaltaInputPageState extends State<NotaFaltaInputPage> {
           ),
           SizedBox(height: 20),
           GestureDetector(
-            onTap: _selectdate,
-            child: Container(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Spacer(),
-                  Icon(Icons.calendar_month),
-                  SizedBox(width: 20),
-                  Text(
-                    "${dataprova.value.day}/${dataprova.value.month}/${datafalta.value.year}",
-                  ),
-                  Spacer(),
-                ],
-              ),
+            onTap: selectdate,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Spacer(),
+                Icon(Icons.calendar_month),
+                SizedBox(width: 20),
+                Text(
+                  "${dataprova.value.day}/${dataprova.value.month}/${datafalta.value.year}",
+                ),
+                Spacer(),
+              ],
             ),
           ),
 
