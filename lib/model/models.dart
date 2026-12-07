@@ -19,6 +19,19 @@ class Materia {
   String status = StatusIcon.Cursando.name;
   Map<String, bool> diasaula;
 
+  void update_status() {
+    if (notas.length >= 2 && presencas.isNotEmpty) {
+      if (media().ceilToDouble() >= mediaminima && faltas() <= limite_falta) {
+        status = StatusIcon.Aprovado.name;
+      } else if (media().ceilToDouble() < mediaminima &&
+          faltas() > limite_falta) {
+        status = StatusIcon.Reprovado.name;
+      }
+    } else {
+      status = StatusIcon.Cursando.name;
+    }
+  }
+
   double media() {
     if (notas.isEmpty) return 0;
     double somanota = 0;
@@ -42,6 +55,14 @@ class Materia {
     return faltas;
   }
 
+  void insert_nota(Nota nota) {
+    notas.add(nota);
+  }
+
+  void insert_presenca(Presenca presenca) {
+    presencas.add(presenca);
+  }
+
   Materia({
     this.id = 0,
     required this.cargadiaria,
@@ -58,12 +79,12 @@ class Materia {
 }
 
 class Presenca {
-  String id;
-  String materia_id;
+  int? id;
+  int materia_id;
   DateTime data;
   PresencaTipo tipo;
   Presenca({
-    required this.id,
+    this.id,
     required this.materia_id,
     required this.data,
     required this.tipo,
@@ -71,19 +92,19 @@ class Presenca {
 }
 
 class Nota {
-  String id;
-  String materia_id;
+  int? id;
+  int materia_id;
   int peso;
   double nota;
   String tipo;
   DateTime data;
 
   Nota({
+    this.id,
     required this.materia_id,
-    required this.id,
     required this.peso,
     required this.nota,
     required this.tipo,
-    required this.data
+    required this.data,
   });
 }

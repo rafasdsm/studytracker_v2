@@ -15,6 +15,25 @@ class AppSession extends ChangeNotifier {
   List<Materia> materias = [];
   int pageindex = 0;
   DateTime data_atual = DateTime.now();
+  List<String> alertas = [];
+
+  void update_status() {
+    for (Materia materia in materias) {
+      materia.update_status();
+    }
+    notifyListeners();
+  }
+
+  void seek_alerts() {
+    for (Materia materia in materias) {
+      if (materia.media() < materia.mediaminima && materia.notas.length >= 2) {
+        alertas.add("${materia.nome}: Risco de reprovar por nota");
+      } else if (materia.faltas() >= materia.limite_falta - 2) {
+        alertas.add("${materia.nome}: Risco de reprovar por falta");
+      }
+    }
+    notifyListeners();
+  }
 
   void update_materia(Materia materia) {
     try {
@@ -22,6 +41,16 @@ class AppSession extends ChangeNotifier {
     } catch (e) {
       print(e);
     }
+  }
+
+  void insert_nota(Materia materia, Nota nota) {
+    materias[materias.indexOf(materia)].insert_nota(nota);
+    notifyListeners();
+  }
+
+  void insert_presenca(PresencaTipo tipo, Presenca presenca, Materia materia) {
+    materias[materias.indexOf(materia)].insert_presenca(presenca);
+    notifyListeners();
   }
 
   void insert_materia(Materia materia) {
@@ -32,6 +61,9 @@ class AppSession extends ChangeNotifier {
 
   void insert_fakedata() {
     final rand = Random(42); // seed fixa: dados reproduzíveis
+
+    int proximoIdNota = 1;
+    int proximoIdPresenca = 1;
 
     Map<String, bool> dias(List<String> ativos) => {
       for (final d in ["Segunda", "Terça", "Quarta", "Quinta", "Sexta"])
@@ -44,10 +76,10 @@ class AppSession extends ChangeNotifier {
           .subtract(const Duration(days: 90))
           .add(Duration(days: m.notas.length * 15));
 
-      m.notas.add(
+      m.insert_nota(
         Nota(
-          id: "${m.id}_n${m.notas.length + 1}",
-          materia_id: m.id.toString(),
+          id: proximoIdNota++,
+          materia_id: m.id,
           peso: NotaTipo[tipo]!.toInt(),
           nota: valor,
           tipo: tipo,
@@ -70,10 +102,10 @@ class AppSession extends ChangeNotifier {
 
       final inicio = DateTime.now().subtract(Duration(days: tipos.length * 2));
       for (int i = 0; i < tipos.length; i++) {
-        m.presencas.add(
+        m.insert_presenca(
           Presenca(
-            id: "${m.id}_p${i + 1}",
-            materia_id: m.id.toString(),
+            id: proximoIdPresenca++,
+            materia_id: m.id,
             data: inicio.add(Duration(days: i * 2)),
             tipo: tipos[i],
           ),
@@ -257,5 +289,7 @@ class AppSession extends ChangeNotifier {
       diasaula: ["Quinta"],
       status: StatusIcon.Cursando,
     );
+
+    seek_alerts();
   }
 }
