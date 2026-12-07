@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/components/bottomnavigator.dart';
 import 'package:studytracker_v2/model/localbank.dart';
@@ -6,14 +5,14 @@ import 'package:studytracker_v2/model/models.dart';
 import 'package:studytracker_v2/pages/materias/materias.dart';
 
 class HomePage extends StatefulWidget {
-  HomePage({super.key});
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  AppSession _session = AppSession();
+  final AppSession _session = AppSession();
   ValueNotifier<List<Nota>> eventosproximos = ValueNotifier([]);
 
   void seek_alert() {
@@ -27,7 +26,6 @@ class _HomePageState extends State<HomePage> {
               eventosproximos.value.add(nota);
             }
           }
-          ;
         }
       }
     }
@@ -38,7 +36,7 @@ class _HomePageState extends State<HomePage> {
     for (Materia materia in _session.materias) {
       notas += materia.media();
     }
-    return _session.materias.length > 0
+    return _session.materias.isNotEmpty
         ? notas / _session.materias.length
         : notas = 0;
   }
@@ -75,10 +73,6 @@ class _HomePageState extends State<HomePage> {
               SizedBox(height: 20),
               gridmaincontainer(),
               SizedBox(height: 20),
-              // ainda falta implementação
-              nextevent(),
-              SizedBox(height: 20),
-
               Padding(
                 padding: const EdgeInsets.only(left: 14, right: 14),
                 child: Row(
@@ -135,9 +129,9 @@ class _HomePageState extends State<HomePage> {
                 child: ListView.builder(
                   itemCount: _session.materias.length,
                   itemBuilder: (context, index) {
-                    List<Padding> _materiacards = [];
+                    List<Padding> materiacards = [];
                     for (Materia materia in _session.materias) {
-                      _materiacards.add(
+                      materiacards.add(
                         materiacard(
                           materia.nome,
                           materia.media(),
@@ -146,7 +140,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                       );
                     }
-                    return Column(children: _materiacards);
+                    return Column(children: materiacards);
                   },
                 ),
               ),
@@ -233,6 +227,16 @@ class _HomePageState extends State<HomePage> {
     List<Color> status = [Colors.green, Colors.yellow, Colors.red];
     Color _status = status[0];
 
+    // manter coerência com a pagina de cada matéria
+    if (porcentagem >= 50 && porcentagem <= 60) {
+      _status = status[1];
+    } else if (porcentagem > 60) {
+      _status = status[2];
+    }
+
+    /*
+    antigo modo de definir o status
+    posso até manter esse, só que tenho que mudar o "materiapage.dart" também
     if (porcentagem <= 40) {
       _status = status[0];
     } else if (porcentagem <= 60) {
@@ -240,6 +244,7 @@ class _HomePageState extends State<HomePage> {
     } else {
       _status = status[2];
     }
+    */
 
     return Padding(
       padding: const EdgeInsets.all(15),

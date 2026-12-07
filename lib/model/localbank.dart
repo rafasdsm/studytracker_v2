@@ -16,13 +16,18 @@ class AppSession extends ChangeNotifier {
   int pageindex = 0;
   DateTime data_atual = DateTime.now();
 
+  void update_materia(Materia materia) {
+    try {
+      materias[materias.indexOf(materia)] = materia;
+    } catch (e) {
+      print(e);
+    }
+  }
+
   void insert_materia(Materia materia) {
     materia.id = materias.length + 1;
     materias.add(materia);
-
     notifyListeners();
-
-    print("Materia Adicionada: ${materia.nome}");
   }
 
   void insert_fakedata() {

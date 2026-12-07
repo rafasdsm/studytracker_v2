@@ -1,6 +1,7 @@
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/model/models.dart';
+import 'package:studytracker_v2/pages/materias/nota.dart';
 
 class MateriaPage extends StatefulWidget {
   final Materia selectedmateria;
@@ -29,6 +30,17 @@ class _MateriaPageState extends State<MateriaPage> {
       floatingActionButton: SpeedDial(
         children: [
           SpeedDialChild(
+            onTap: () {
+              Navigator.push(
+                context,
+                PageRouteBuilder(
+                  pageBuilder: (context, animation, secondaryAnimation) =>
+                      NotaFaltaInputPage(materia: materia),
+                  transitionDuration: Duration.zero,
+                  reverseTransitionDuration: Duration.zero,
+                ),
+              );
+            },
             child: Icon(Icons.add, color: Colors.white),
             shape: CircleBorder(),
             backgroundColor: Colors.green,
