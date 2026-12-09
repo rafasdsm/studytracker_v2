@@ -38,6 +38,7 @@ class _HomePageState extends State<HomePage> {
     mediageral = mediageral / session.materias.length;
     return Column(
       children: [
+        SizedBox(height: 20),
         Row(
           spacing: 10,
           children: [

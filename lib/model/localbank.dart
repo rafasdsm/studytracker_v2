@@ -16,6 +16,7 @@ class AppSession extends ChangeNotifier {
   DateTime data_atual = DateTime.now();
   List<String> alertas = [];
 
+
   void change_pageindex(int index) {
     if (pageindex != index) {
       pageindex = index;

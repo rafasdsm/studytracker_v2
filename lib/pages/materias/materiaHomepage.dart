@@ -87,19 +87,9 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
                       ),
                     ],
                   ),
-                  // search box
-                  /*
-              SizedBox(
-                child: TextField(
-                  decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.search),
-                    hintText: "Procure por nome da matéria ou professor",
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-              ),*/
+
+                
+
                   // filtros
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
