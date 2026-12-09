@@ -4,6 +4,8 @@ enum PresencaTipo { Falta, Falta_Justificada, Presenca }
 
 enum StatusIcon { Aprovado, Reprovado, PerigoNota, PerigoFalta, Cursando }
 
+enum StatusMateria { Aprovado, Cursando, Perigo, Reprovado }
+
 class Materia {
   int id;
   String nome;
@@ -15,12 +17,67 @@ class Materia {
   late List<Nota> notas;
   late List<Presenca> presencas;
   late int limite_falta;
-  double percentual_falta = 0.25;
-  String status = StatusIcon.Cursando.name;
-  Map<String, bool> diasaula;
+  late double percentual_falta;
+  String status = StatusMateria.Cursando.name;
+  List<int> diasaula;
+
+  int diasDeAula() {
+    if (cargadiaria <= 0) return 0;
+    return (cargatotal / cargadiaria).ceil();
+  }
+
+  Map<String, bool> diasaula_tomap() {
+    Map<String, bool> result = {
+      "Segunda": false,
+      "Terça": false,
+      "Quarta": false,
+      "Quinta": false,
+      "Sexta": false,
+      "Sábado": false,
+      "Domingo": false,
+    };
+    for (int dia in diasaula) {
+      if (dia == 1) {
+        result["Segunda"] = true;
+      }
+      if (dia == 2) {
+        result["Terça"] = true;
+      }
+      if (dia == 3) {
+        result["Quarta"] = true;
+      }
+      if (dia == 4) {
+        result["Quinta"] = true;
+      }
+      if (dia == 5) {
+        result["Sexta"] = true;
+      }
+      if (dia == 6) {
+        result["Sábado"] = true;
+      }
+      if (dia == 7) {
+        result["Domingo"] = true;
+      }
+    }
+
+    return result;
+  }
+
+  void update_status() {
+    if (notas.length >= 2 && presencas.isNotEmpty) {
+      if (media().ceilToDouble() >= mediaminima && faltas() <= limite_falta) {
+        status = StatusIcon.Aprovado.name;
+      } else if (media().ceilToDouble() < mediaminima &&
+          faltas() > limite_falta) {
+        status = StatusIcon.Reprovado.name;
+      }
+    } else {
+      status = StatusIcon.Cursando.name;
+    }
+  }
 
   double media() {
-    if (notas.isEmpty) return 0;
+    if (notas.isEmpty || notas.length <= 1) return 0;
     double somanota = 0;
     double somapeso = 0;
     for (final n in notas) {
@@ -42,6 +99,14 @@ class Materia {
     return faltas;
   }
 
+  void insert_nota(Nota nota) {
+    notas.add(nota);
+  }
+
+  void insert_presenca(Presenca presenca) {
+    presencas.add(presenca);
+  }
+
   Materia({
     this.id = 0,
     required this.cargadiaria,
@@ -50,6 +115,7 @@ class Materia {
     required this.nome,
     required this.professor,
     required this.diasaula,
+    this.percentual_falta = 0.25,
   }) {
     notas = [];
     presencas = [];
@@ -58,12 +124,12 @@ class Materia {
 }
 
 class Presenca {
-  String id;
-  String materia_id;
+  int? id;
+  int materia_id;
   DateTime data;
   PresencaTipo tipo;
   Presenca({
-    required this.id,
+    this.id,
     required this.materia_id,
     required this.data,
     required this.tipo,
@@ -71,19 +137,21 @@ class Presenca {
 }
 
 class Nota {
-  String id;
-  String materia_id;
+  int? id;
+  int materia_id;
+  String nome;
   int peso;
   double nota;
   String tipo;
   DateTime data;
 
   Nota({
+    this.id,
+    required this.nome,
     required this.materia_id,
-    required this.id,
     required this.peso,
     required this.nota,
     required this.tipo,
-    required this.data
+    required this.data,
   });
 }
