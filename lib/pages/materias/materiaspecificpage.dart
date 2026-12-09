@@ -130,21 +130,21 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
             //input buttons - nota - falta
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              spacing: 20,
+              spacing: 10,
               children: [
                 // nota btn
                 GestureDetector(
                   onTap: () {
                     Navigator.push(
-                    context,
-                    PageRouteBuilder(
-                      pageBuilder: (context, animation, secondaryAnimation) {
-                        return NotaInputPage();
-                      },
-                      transitionDuration: Duration.zero,
-                      reverseTransitionDuration: Duration.zero,
-                    ),
-                  );
+                      context,
+                      PageRouteBuilder(
+                        pageBuilder: (context, animation, secondaryAnimation) {
+                          return NotaInputPage();
+                        },
+                        transitionDuration: Duration.zero,
+                        reverseTransitionDuration: Duration.zero,
+                      ),
+                    );
                   },
                   child: Expanded(
                     child: Container(
@@ -153,7 +153,7 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.all(20.0),
+                        padding: const EdgeInsets.all(10.0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -178,15 +178,15 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
                 GestureDetector(
                   onTap: () {
                     Navigator.push(
-                    context,
-                    PageRouteBuilder(
-                      pageBuilder: (context, animation, secondaryAnimation) {
-                        return FaltaInputPage();
-                      },
-                      transitionDuration: Duration.zero,
-                      reverseTransitionDuration: Duration.zero,
-                    ),
-                  );
+                      context,
+                      PageRouteBuilder(
+                        pageBuilder: (context, animation, secondaryAnimation) {
+                          return FaltaInputPage();
+                        },
+                        transitionDuration: Duration.zero,
+                        reverseTransitionDuration: Duration.zero,
+                      ),
+                    );
                   },
                   child: Expanded(
                     child: Container(
@@ -196,10 +196,7 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
                         border: BoxBorder.all(color: Colors.black, width: 2),
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7.0,
-                          vertical: 16,
-                        ),
+                        padding: const EdgeInsets.all(10.0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -209,7 +206,7 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
                             Text(
                               'Registrar Falta',
                               style: TextStyle(
-                                fontSize: 20,
+                                fontSize: 18,
                                 color: Colors.black,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -292,8 +289,8 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
                   notacard("Np1", "8.5", "20/10/2026", "1"),
                   Divider(),
                 ];
-                presenca.add(SizedBox(height: 50));
-                nota.add(SizedBox(height: 50));
+                presenca.add(SizedBox(height: 200));
+                nota.add(SizedBox(height: 200));
                 return Column(
                   children: [
                     filtrocontainer(),

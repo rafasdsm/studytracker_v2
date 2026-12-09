@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +11,36 @@ class NotaInputPage extends StatefulWidget {
 
 class _NotaInputPageState extends State<NotaInputPage> {
   ValueNotifier<bool> prova = ValueNotifier<bool>(true);
+  TextEditingController nome_prova = TextEditingController();
+  TextEditingController nota_prova = TextEditingController();
+  TextEditingController peso_prova = TextEditingController();
+  ValueNotifier<String> tipo_nota = ValueNotifier<String>("prova");
+  ValueNotifier<DateTime> dataselecionada = ValueNotifier(DateTime.now());
+  ValueNotifier<bool> cansave = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    nome_prova.dispose();
+    nota_prova.dispose();
+    peso_prova.dispose();
+  }
+
+  void check_cansave() {
+    setState(() {
+      if (nome_prova.text.isNotEmpty &&
+          nota_prova.text.isNotEmpty &&
+          peso_prova.text.isNotEmpty) {
+        cansave.value = true;
+        print(
+          "Avaliação: ${nome_prova.text}\nNota: ${nota_prova.text}\nPeso: ${peso_prova.text}\nTipo: ${tipo_nota.value}",
+        );
+      } else {
+        cansave.value = false;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +73,7 @@ class _NotaInputPageState extends State<NotaInputPage> {
                       onTap: () {
                         setState(() {
                           prova.value = prova.value ? false : true;
+                          tipo_nota.value = "prova";
                         });
                       },
                       child: Container(
@@ -70,6 +102,7 @@ class _NotaInputPageState extends State<NotaInputPage> {
                       onTap: () {
                         setState(() {
                           prova.value = prova.value ? false : true;
+                          tipo_nota.value = "trabalho";
                         });
                       },
                       child: Container(
@@ -102,6 +135,8 @@ class _NotaInputPageState extends State<NotaInputPage> {
             ),
             // nome
             TextField(
+              onChanged: (value) => check_cansave(),
+              controller: nome_prova,
               decoration: InputDecoration(
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -118,6 +153,8 @@ class _NotaInputPageState extends State<NotaInputPage> {
                 Expanded(
                   child: SizedBox(
                     child: TextField(
+                      onChanged: (value) => check_cansave(),
+                      controller: nota_prova,
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -131,6 +168,8 @@ class _NotaInputPageState extends State<NotaInputPage> {
                 Expanded(
                   child: SizedBox(
                     child: TextField(
+                      onChanged: (value) => check_cansave(),
+                      controller: peso_prova,
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -145,39 +184,30 @@ class _NotaInputPageState extends State<NotaInputPage> {
             ),
             // selecioanar dia da avaliação
             // não vai precisar ser seletivo aos dias de aula
+            datainput(context),
             GestureDetector(
-              onTap: () async {
-                await showDatePicker(
-                  initialDate: DateTime.now(),
-                  currentDate: DateTime.now(),
-                  context: context,
-                  firstDate: DateTime(DateTime.now().year - 6),
-                  lastDate: DateTime(DateTime.now().year + 2),
-                  helpText: "Dia da avaliação",
-                  confirmText: "Ok",
-                  cancelText: "Cancelar",
-                  initialEntryMode: DatePickerEntryMode.calendarOnly,
-                );
+              onTap: () {
+                Navigator.pop(context);
               },
-              child: Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade400,
-                    borderRadius: BorderRadius.circular(10),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: cansave.value
+                      ? Colors.deepPurpleAccent
+                      : Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                alignment: Alignment.center,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 40,
+                    vertical: 30,
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 10,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      spacing: 10,
-                      children: [
-                        Icon(Icons.calendar_month),
-                        Text("20/10/2026", style: TextStyle(fontSize: 15)),
-                      ],
+                  child: Text(
+                    "Salvar",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: cansave.value ? Colors.white : Colors.black,
                     ),
                   ),
                 ),
@@ -204,7 +234,7 @@ class _NotaInputPageState extends State<NotaInputPage> {
                       "Média com a nota da availiação: 8.8",
                       style: TextStyle(
                         fontWeight: FontWeight.w500,
-                        fontSize: 15,
+                        fontSize: 14,
                       ),
                       softWrap: true,
                     ),
@@ -215,6 +245,75 @@ class _NotaInputPageState extends State<NotaInputPage> {
           ],
         ),
       ),
+    );
+  }
+
+  ValueListenableBuilder datainput(BuildContext context) {
+    ValueNotifier<bool> selected = ValueNotifier<bool>(false);
+    DateTime? data;
+    return ValueListenableBuilder(
+      valueListenable: selected,
+      builder: (context, value, child) {
+        return GestureDetector(
+          onTap: () async {
+            data = await showDatePicker(
+              initialDate: DateTime.now(),
+              currentDate: DateTime.now(),
+              context: context,
+              firstDate: DateTime(DateTime.now().year - 6),
+              lastDate: DateTime.now(),
+              helpText: "Dia da avaliação",
+              confirmText: "Ok",
+              cancelText: "Cancelar",
+              initialEntryMode: DatePickerEntryMode.calendarOnly,
+            );
+            if (data != null) {
+              selected.value = true;
+              dataselecionada.value = data!;
+            }
+          },
+          child: Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: selected.value == false
+                    ? Colors.grey.shade200
+                    : Colors.deepPurpleAccent,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  spacing: 10,
+                  children: [
+                    Icon(
+                      Icons.calendar_month,
+                      color: selected.value == false
+                          ? Colors.black
+                          : Colors.white,
+                    ),
+                    Text(
+                      selected.value == false
+                          ? "${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}"
+                          : "${data!.day}/${data!.month}/${data!.year}",
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: selected.value == false
+                            ? Colors.black
+                            : Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
