@@ -4,6 +4,13 @@ enum PresencaTipo { Falta, Falta_Justificada, Presenca }
 
 enum StatusIcon { Aprovado, Reprovado, PerigoNota, PerigoFalta, Cursando }
 
+enum StatusMateria {
+  Aprovado,
+  Cursando,
+  Perigo,
+  Reprovado
+}
+
 class Materia {
   int id;
   String nome;
@@ -16,7 +23,7 @@ class Materia {
   late List<Presenca> presencas;
   late int limite_falta;
   late double percentual_falta;
-  String status = StatusIcon.Cursando.name;
+  String status = StatusMateria.Cursando.name;
   List<int> diasaula;
 
   Map<String, bool> diasaula_tomap() {

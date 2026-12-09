@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/components/bottomnav.dart';
 import 'package:studytracker_v2/model/localbank.dart';
+import 'package:studytracker_v2/model/models.dart';
 import 'package:studytracker_v2/pages/materias/materiainput.dart';
 import 'package:studytracker_v2/pages/materias/materiaspecificpage.dart';
 
@@ -81,6 +82,7 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
                 ],
               ),
               // search box
+              /*
               SizedBox(
                 child: TextField(
                   decoration: InputDecoration(
@@ -91,7 +93,7 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
                     ),
                   ),
                 ),
-              ),
+              ),*/
               // filtros
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -105,7 +107,31 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
               ValueListenableBuilder(
                 valueListenable: selected_index,
                 builder: (context, value, child) {
-                  return SizedBox(child: Column(children: [materiacard()]));
+                  List<Materia> materiasfiltradas = [];
+
+                  for (Materia materia in _session.materias) {
+                    if (selected_index.value == "todas") {
+                      materiasfiltradas.add(materia);
+                    } else if (selected_index.value == "cursando" &&
+                        materia.status == "Cursando") {
+                      materiasfiltradas.add(materia);
+                    } else if (selected_index.value == "concluidas" &&
+                        materia.status == "Aprovado") {
+                      materiasfiltradas.add(materia);
+                    }
+                  }
+                  print(materiasfiltradas);
+                  return SizedBox(
+                    height: 600,
+                    child: ListView.separated(
+                      itemBuilder: (context, index) {
+                        return materiacard(materiasfiltradas[index]);
+                      },
+                      separatorBuilder: (context, index) =>
+                          SizedBox(height: 20),
+                      itemCount: materiasfiltradas.length,
+                    ),
+                  );
                 },
               ),
             ],
@@ -115,7 +141,7 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
     );
   }
 
-  GestureDetector materiacard() {
+  GestureDetector materiacard(Materia materia) {
     return GestureDetector(
       onTap: () {
         // colocar o contexto da materia especifica
@@ -124,7 +150,7 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
           PageRouteBuilder(
             pageBuilder: (context, animation, secondaryAnimation) {
               // Materiaspecificpage(_materia);
-              return Materiaspecificpage();
+              return Materiaspecificpage(materia: materia);
             },
             transitionDuration: Duration.zero,
             reverseTransitionDuration: Duration.zero,
@@ -151,13 +177,16 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Cálculo Diferencial II",
+                        materia.nome,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      Text("Professor: Rafael", style: TextStyle(fontSize: 16)),
+                      Text(
+                        "Professor(a): ${materia.professor}",
+                        style: TextStyle(fontSize: 16),
+                      ),
                     ],
                   ),
                   Spacer(),
@@ -181,7 +210,7 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
                       Row(
                         children: [
                           Text(
-                            "8.2",
+                            materia.media().ceil().toStringAsFixed(1),
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
@@ -212,7 +241,7 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
                       Row(
                         children: [
                           Text(
-                            "4",
+                            materia.faltas().toString(),
                             style: TextStyle(
                               fontSize: 20,
                               color: Colors.deepPurpleAccent,
@@ -220,7 +249,7 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
                             ),
                           ),
                           Text(
-                            "/10",
+                            "/${materia.limite_falta}",
                             style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
@@ -239,7 +268,10 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
                 child: SizedBox(
                   height: 6,
                   child: LinearProgressIndicator(
-                    value: 0.5,
+                    value: (materia.faltas() / materia.limite_falta).clamp(
+                      0.0,
+                      1.0,
+                    ),
                     color: Colors.green,
                     borderRadius: BorderRadius.circular(30),
                   ),

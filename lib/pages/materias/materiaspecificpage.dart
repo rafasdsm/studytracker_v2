@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:studytracker_v2/model/models.dart';
 import 'package:studytracker_v2/pages/falta.dart';
 import 'package:studytracker_v2/pages/nota.dart';
 
 class Materiaspecificpage extends StatefulWidget {
-  Materiaspecificpage({super.key});
+  final Materia materia;
+  Materiaspecificpage({required this.materia, super.key});
 
   @override
   State<Materiaspecificpage> createState() => _MateriaspecificpageState();
@@ -15,6 +17,7 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
 
   @override
   Widget build(BuildContext context) {
+    Materia _materia = widget.materia;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(backgroundColor: Colors.transparent),

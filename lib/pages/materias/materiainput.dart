@@ -12,6 +12,7 @@ class Materiainput extends StatefulWidget {
 class _MyWidgetState extends State<Materiainput> {
   AppSession _session = AppSession();
   ValueNotifier<Map<String, bool>> dias = ValueNotifier<Map<String, bool>>({});
+  ValueNotifier<bool> cansave_partial = ValueNotifier<bool>(false);
   ValueNotifier<bool> cansave = ValueNotifier(false);
   TextEditingController nome_materia = TextEditingController();
   TextEditingController professor_materia = TextEditingController();
@@ -52,6 +53,12 @@ class _MyWidgetState extends State<Materiainput> {
 
   void check_cansave() {
     setState(() {
+      if (horas_diaria.text.isNotEmpty && horas_total.text.isNotEmpty) {
+        cansave_partial.value = true;
+      } else {
+        cansave_partial.value = false;
+      }
+      print(cansave_partial.value);
       if (nome_materia.text.isNotEmpty &&
           professor_materia.text.isNotEmpty &&
           horas_total.text.isNotEmpty &&
@@ -241,7 +248,7 @@ class _MyWidgetState extends State<Materiainput> {
 
   Widget warningcard() {
     return ValueListenableBuilder<bool>(
-      valueListenable: cansave,
+      valueListenable: cansave_partial,
       builder: (context, value, child) {
         final cargaTotal = int.tryParse(horas_total.text) ?? 0;
         final cargaDiaria = int.tryParse(horas_diaria.text) ?? 0;
