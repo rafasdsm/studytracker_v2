@@ -1,6 +1,5 @@
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:studytracker_v2/model/localbank.dart';
 import 'package:studytracker_v2/model/models.dart';
 import 'package:studytracker_v2/pages/falta.dart';
@@ -8,22 +7,22 @@ import 'package:studytracker_v2/pages/nota.dart';
 
 class Materiaspecificpage extends StatefulWidget {
   final Materia materia;
-  Materiaspecificpage({required this.materia, super.key});
+  const Materiaspecificpage({required this.materia, super.key});
 
   @override
   State<Materiaspecificpage> createState() => _MateriaspecificpageState();
 }
 
 class _MateriaspecificpageState extends State<Materiaspecificpage> {
-  ValueNotifier<bool> _notafilter = ValueNotifier<bool>(true);
-  AppSession _session = AppSession();
+  final ValueNotifier<bool> _notafilter = ValueNotifier<bool>(true);
+  final AppSession _session = AppSession();
   List<Widget> presenca = [];
   List<Widget> nota = [];
 
   List<Widget> build_presenca_cards() {
-    Materia _materia = widget.materia;
+    Materia materia = widget.materia;
     List<Widget> presenca = [];
-    for (Presenca _presenca in _materia.presencas) {
+    for (Presenca _presenca in materia.presencas) {
       presenca.add(
         presencacard(
           "${_presenca.data.day}/${_presenca.data.month}/${_presenca.data.year}",
@@ -38,9 +37,9 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
 
   List<Widget> build_notas_cards() {
     List<Widget> nota = [];
-    Materia _materia = widget.materia;
+    Materia materia = widget.materia;
 
-    for (Nota _nota in _materia.notas) {
+    for (Nota _nota in materia.notas) {
       nota.add(
         notacard(
           _nota.nome,
@@ -58,17 +57,16 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
 
   @override
   Widget build(BuildContext context) {
-    Materia _materia = widget.materia;
+    Materia materia = widget.materia;
 
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(backgroundColor: Colors.transparent),
       floatingActionButton: SpeedDial(
-        child: Icon(Icons.more_horiz),
         children: [
           SpeedDialChild(
             onTap: () {
-              _session.endmateria(_materia);
+              _session.endmateria(materia);
               SnackBar(content: Text("Matéria Concluida"));
               Navigator.pop(context);
             },
@@ -77,6 +75,7 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
             child: Icon(Icons.check),
           ),
         ],
+        child: Icon(Icons.more_horiz),
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8.0),
@@ -87,10 +86,10 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
               spacing: 20,
               children: [
                 //cards: falta e faltas
-                faltamediacard(_materia),
+                faltamediacard(materia),
 
                 //input buttons - nota - falta
-                faltanotabtns(context, _materia),
+                faltanotabtns(context, materia),
                 // filtros
                 // a fazer:
                 // colocar um listview.builder
@@ -131,7 +130,7 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
     );
   }
 
-  Row faltanotabtns(BuildContext context, Materia _materia) {
+  Row faltanotabtns(BuildContext context, Materia materia) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       spacing: 10,
@@ -143,7 +142,7 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
               context,
               PageRouteBuilder(
                 pageBuilder: (context, animation, secondaryAnimation) {
-                  return NotaInputPage(materia: _materia);
+                  return NotaInputPage(materia: materia);
                 },
                 transitionDuration: Duration.zero,
                 reverseTransitionDuration: Duration.zero,
@@ -185,7 +184,7 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
               context,
               PageRouteBuilder(
                 pageBuilder: (context, animation, secondaryAnimation) {
-                  return FaltaInputPage(materia: _materia);
+                  return FaltaInputPage(materia: materia);
                 },
                 transitionDuration: Duration.zero,
                 reverseTransitionDuration: Duration.zero,
@@ -225,18 +224,18 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
     );
   }
 
-  Row faltamediacard(Materia _materia) {
-    final ratio = _materia.limite_falta == 0
+  Row faltamediacard(Materia materia) {
+    final ratio = materia.limite_falta == 0
         ? 0.0
-        : (_materia.faltas() / _materia.limite_falta).clamp(0.0, 1.0);
-    Color cor_progressbar = Colors.green;
+        : (materia.faltas() / materia.limite_falta).clamp(0.0, 1.0);
+    Color corProgressbar = Colors.green;
 
     if (ratio < 0.5) {
-      cor_progressbar = Colors.green;
+      corProgressbar = Colors.green;
     } else if (ratio < 0.7) {
-      cor_progressbar = Colors.yellow.shade700;
+      corProgressbar = Colors.yellow.shade700;
     } else {
-      cor_progressbar = Colors.red;
+      corProgressbar = Colors.red;
     }
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -269,7 +268,7 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            _materia.media().ceilToDouble().toStringAsFixed(1),
+                            materia.media().ceilToDouble().toStringAsFixed(1),
                             style: TextStyle(
                               color: Colors.deepPurpleAccent,
                               fontSize: 30,
@@ -313,21 +312,21 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            _materia.faltas().toString(),
+                            materia.faltas().toString(),
                             style: TextStyle(
                               color: Colors.deepPurpleAccent,
                               fontSize: 30,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          Text("/${_materia.limite_falta}"),
+                          Text("/${materia.limite_falta}"),
                         ],
                       ),
                       SizedBox(
                         width: 100,
                         child: LinearProgressIndicator(
                           value: ratio,
-                          color: cor_progressbar,
+                          color: corProgressbar,
                           backgroundColor: Colors.white,
                         ),
                       ),
@@ -359,11 +358,11 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "${tipo} - ${nome}",
+                "$tipo - $nome",
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               Text(
-                "${data} - Peso ${peso}",
+                "$data - Peso $peso",
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
             ],

@@ -165,13 +165,13 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
         ? 0.0
         : (materia.faltas() / materia.limite_falta).clamp(0.0, 1.0);
 
-    Color cor_progressbar;
+    Color corProgressbar;
     if (ratio < 0.5) {
-      cor_progressbar = Colors.green;
+      corProgressbar = Colors.green;
     } else if (ratio < 0.7) {
-      cor_progressbar = Colors.yellow.shade700;
+      corProgressbar = Colors.yellow.shade700;
     } else {
-      cor_progressbar = Colors.red;
+      corProgressbar = Colors.red;
     }
     return GestureDetector(
       onTap: () {
@@ -329,7 +329,7 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
                   height: 6,
                   child: LinearProgressIndicator(
                     value: ratio,
-                    color: cor_progressbar,
+                    color: corProgressbar,
                     borderRadius: BorderRadius.circular(30),
                   ),
                 ),

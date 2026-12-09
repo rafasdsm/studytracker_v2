@@ -1,4 +1,3 @@
-import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/model/models.dart';
@@ -25,25 +24,25 @@ class AppSession extends ChangeNotifier {
   }
 
   void endmateria(Materia targetmateria) {
-    Materia _materia = materias[materias.indexOf(targetmateria)];
-    double media = _materia.media();
-    int faltas = _materia.faltas();
+    Materia materia = materias[materias.indexOf(targetmateria)];
+    double media = materia.media();
+    int faltas = materia.faltas();
     int presencas = 0;
 
-    for (Presenca pre in _materia.presencas) {
+    for (Presenca pre in materia.presencas) {
       if (pre.tipo == PresencaTipo.Presenca) {
         presencas++;
       }
     }
 
-    if (media >= _materia.mediaminima && faltas <= _materia.limite_falta) {
-      _materia.status = StatusMateria.Aprovado.name;
-    } else if (media < _materia.mediaminima ||
-        faltas >= _materia.limite_falta) {
-      _materia.status = StatusMateria.Reprovado.name;
+    if (media >= materia.mediaminima && faltas <= materia.limite_falta) {
+      materia.status = StatusMateria.Aprovado.name;
+    } else if (media < materia.mediaminima ||
+        faltas >= materia.limite_falta) {
+      materia.status = StatusMateria.Reprovado.name;
     }
-    if (presencas <= _materia.diasDeAula()) {
-      _materia.status = StatusMateria.Reprovado.name;
+    if (presencas <= materia.diasDeAula()) {
+      materia.status = StatusMateria.Reprovado.name;
     }
     notifyListeners();
   }
