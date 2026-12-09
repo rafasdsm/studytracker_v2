@@ -116,92 +116,39 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
 
   Row faltanotabtns(BuildContext context, Materia materia) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       spacing: 10,
       children: [
-        // nota btn
-        GestureDetector(
-          onTap: () {
-            Navigator.push(
+        Expanded(
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.deepPurpleAccent,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            onPressed: () => Navigator.push(
               context,
-              PageRouteBuilder(
-                pageBuilder: (context, animation, secondaryAnimation) {
-                  return NotaInputPage(materia: materia);
-                },
-                transitionDuration: Duration.zero,
-                reverseTransitionDuration: Duration.zero,
-              ),
-            );
-          },
-          child: Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.deepPurpleAccent,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(10.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  spacing: 10,
-                  children: [
-                    Icon(Icons.book, color: Colors.white),
-                    Text(
-                      "Nova nota",
-                      style: TextStyle(
-                        fontSize: 20,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
+              MaterialPageRoute(
+                builder: (_) => NotaInputPage(materia: materia),
               ),
             ),
+            icon: const Icon(Icons.book),
+            label: const Text("Nova nota"),
           ),
         ),
-        // falta btn
-        GestureDetector(
-          onTap: () {
-            Navigator.push(
+        Expanded(
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.black,
+              side: const BorderSide(color: Colors.black, width: 2),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            onPressed: () => Navigator.push(
               context,
-              PageRouteBuilder(
-                pageBuilder: (context, animation, secondaryAnimation) {
-                  return FaltaInputPage(materia: materia);
-                },
-                transitionDuration: Duration.zero,
-                reverseTransitionDuration: Duration.zero,
-              ),
-            );
-          },
-          child: Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                border: BoxBorder.all(color: Colors.black, width: 2),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(10.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  spacing: 10,
-                  children: [
-                    Icon(Icons.calendar_month, color: Colors.black),
-                    Text(
-                      'Registrar Falta',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
+              MaterialPageRoute(
+                builder: (_) => FaltaInputPage(materia: materia),
               ),
             ),
+            icon: const Icon(Icons.calendar_month),
+            label: const Text("Registrar falta"),
           ),
         ),
       ],

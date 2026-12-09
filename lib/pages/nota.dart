@@ -313,62 +313,57 @@ class _NotaInputPageState extends State<NotaInputPage> {
     return ValueListenableBuilder(
       valueListenable: data_selected,
       builder: (context, value, child) {
-        return Expanded(
-          child: GestureDetector(
-            onTap: () async {
-              data = await showDatePicker(
-                initialDate: DateTime.now(),
-                currentDate: DateTime.now(),
-                context: context,
-                firstDate: DateTime(DateTime.now().year - 6),
-                lastDate: DateTime.now(),
-                helpText: "Dia da avaliação",
-                confirmText: "Ok",
-                cancelText: "Cancelar",
-                initialEntryMode: DatePickerEntryMode.calendarOnly,
-              );
+        return GestureDetector(
+          onTap: () async {
+            data = await showDatePicker(
+              initialDate: DateTime.now(),
+              currentDate: DateTime.now(),
+              context: context,
+              firstDate: DateTime(DateTime.now().year - 6),
+              lastDate: DateTime.now(),
+              helpText: "Dia da avaliação",
+              confirmText: "Ok",
+              cancelText: "Cancelar",
+              initialEntryMode: DatePickerEntryMode.calendarOnly,
+            );
 
-              setState(() {
-                data_selected.value = true;
-                dataselecionada.value = data!;
-              });
-            },
-            child: Container(
-              decoration: BoxDecoration(
-                color: data_selected.value == false
-                    ? Colors.grey.shade200
-                    : Colors.deepPurpleAccent,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 10,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  spacing: 10,
-                  children: [
-                    Icon(
-                      Icons.calendar_month,
+            setState(() {
+              data_selected.value = true;
+              dataselecionada.value = data!;
+            });
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              color: data_selected.value == false
+                  ? Colors.grey.shade200
+                  : Colors.deepPurpleAccent,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                spacing: 10,
+                children: [
+                  Icon(
+                    Icons.calendar_month,
+                    color: data_selected.value == false
+                        ? Colors.black
+                        : Colors.white,
+                  ),
+                  Text(
+                    data_selected.value == false
+                        ? "${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}"
+                        : "${dataselecionada.value.day}/${dataselecionada.value.month}/${dataselecionada.value.year}",
+                    style: TextStyle(
+                      fontSize: 15,
                       color: data_selected.value == false
                           ? Colors.black
                           : Colors.white,
                     ),
-                    Text(
-                      data_selected.value == false
-                          ? "${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}"
-                          : "${dataselecionada.value.day}/${dataselecionada.value.month}/${dataselecionada.value.year}",
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: data_selected.value == false
-                            ? Colors.black
-                            : Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
