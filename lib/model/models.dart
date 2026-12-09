@@ -15,9 +15,46 @@ class Materia {
   late List<Nota> notas;
   late List<Presenca> presencas;
   late int limite_falta;
-  double percentual_falta = 0.25;
+  late double percentual_falta;
   String status = StatusIcon.Cursando.name;
-  Map<String, bool> diasaula;
+  List<int> diasaula;
+
+  Map<String, bool> diasaula_tomap() {
+    Map<String, bool> result = {
+      "Segunda": false,
+      "Terça": false,
+      "Quarta": false,
+      "Quinta": false,
+      "Sexta": false,
+      "Sábado": false,
+      "Domingo": false,
+    };
+    for (int dia in diasaula) {
+      if (dia == 1) {
+        result["Segunda"] = true;
+      }
+      if (dia == 2) {
+        result["Terça"] = true;
+      }
+      if (dia == 3) {
+        result["Quarta"] = true;
+      }
+      if (dia == 4) {
+        result["Quinta"] = true;
+      }
+      if (dia == 5) {
+        result["Sexta"] = true;
+      }
+      if (dia == 6) {
+        result["Sábado"] = true;
+      }
+      if (dia == 7) {
+        result["Domingo"] = true;
+      }
+    }
+
+    return result;
+  }
 
   void update_status() {
     if (notas.length >= 2 && presencas.isNotEmpty) {
@@ -71,6 +108,7 @@ class Materia {
     required this.nome,
     required this.professor,
     required this.diasaula,
+    this.percentual_falta = 0.25,
   }) {
     notas = [];
     presencas = [];

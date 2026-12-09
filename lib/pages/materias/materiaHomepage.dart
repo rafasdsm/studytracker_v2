@@ -18,6 +18,7 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
     "cursando": false,
     "concluidas": false,
   };
+
   ValueNotifier<String> selected_index = ValueNotifier<String>("todas");
   @override
   Widget build(BuildContext context) {
@@ -104,9 +105,7 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
               ValueListenableBuilder(
                 valueListenable: selected_index,
                 builder: (context, value, child) {
-                  return SingleChildScrollView(
-                    child: Column(children: [materiacard()]),
-                  );
+                  return SizedBox(child: Column(children: [materiacard()]));
                 },
               ),
             ],

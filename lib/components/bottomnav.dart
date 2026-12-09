@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/model/localbank.dart';
-import 'package:studytracker_v2/pages/materias/home.dart';
+import 'package:studytracker_v2/pages/home.dart';
 import 'package:studytracker_v2/pages/materias/materiaHomepage.dart';
 
 BottomAppBar navbar(context, AppSession session) {

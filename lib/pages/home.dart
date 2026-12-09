@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/components/bottomnav.dart';
 import 'package:studytracker_v2/model/localbank.dart';
+import 'package:studytracker_v2/model/models.dart';
+import 'package:studytracker_v2/pages/materias/materiaHomepage.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -19,13 +21,20 @@ class _HomePageState extends State<HomePage> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.only(left: 5, right: 5),
-          child: homeui(),
+          child: homeui(_session),
         ),
       ),
     );
   }
 
-  Column homeui() {
+  Column homeui(AppSession _session) {
+    int faltasgerais = 0;
+    double mediageral = 0;
+    for (Materia materia in _session.materias) {
+      faltasgerais += materia.faltas() - materia.limite_falta;
+      mediageral += materia.media();
+    }
+    mediageral = mediageral / _session.materias.length;
     return Column(
       children: [
         Row(
@@ -55,14 +64,19 @@ class _HomePageState extends State<HomePage> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text(
-                            "8.6",
+                            mediageral.toStringAsFixed(1) != "NaN"
+                                ? mediageral.toStringAsFixed(1)
+                                : "0",
                             style: TextStyle(
                               fontSize: 30,
                               color: Colors.deepPurpleAccent,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          Text("/10", style: TextStyle(fontSize: 18)),
+                          Text(
+                            mediageral.toStringAsFixed(1) != "NaN" ? "/10" : "",
+                            style: TextStyle(fontSize: 18),
+                          ),
                         ],
                       ),
                     ],
@@ -95,7 +109,9 @@ class _HomePageState extends State<HomePage> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text(
-                            "+18",
+                            (faltasgerais * -1) >= 100
+                                ? "+99"
+                                : (faltasgerais * -1).toString(),
                             style: TextStyle(
                               fontSize: 30,
                               color: Colors.deepPurpleAccent,
@@ -136,7 +152,7 @@ class _HomePageState extends State<HomePage> {
                       ),
 
                       Text(
-                        "5",
+                        _session.materias.length.toString(),
                         style: TextStyle(
                           fontSize: 30,
                           color: Colors.deepPurpleAccent,
@@ -161,52 +177,97 @@ class _HomePageState extends State<HomePage> {
                 "Visão por matéria",
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w400),
               ),
-              Text(
-                "Ver todas >",
-                style: TextStyle(
-                  color: Colors.deepPurple,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
+              GestureDetector(
+                onTap: () {
+                  _session.pageindex = 1;
+                  Navigator.push(
+                    context,
+                    PageRouteBuilder(
+                      pageBuilder: (context, animation, secondaryAnimation) {
+                        return MateriaHomePage();
+                      },
+                      transitionDuration: Duration.zero,
+                      reverseTransitionDuration: Duration.zero,
+                    ),
+                  );
+                },
+                child: Text(
+                  "Ver todas >",
+                  style: TextStyle(
+                    color: Colors.deepPurple,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
           ),
         ),
         SizedBox(height: 20),
-        materiacard(),
+        Visibility(
+          visible: _session.materias.length > 0 ? true : false,
+          child: SizedBox(
+            height: 500,
+            child: ListView.builder(
+              itemCount: _session.materias.length,
+              itemBuilder: (context, index) {
+                return materiacard(_session.materias[index]);
+              },
+            ),
+          ),
+        ),
       ],
     );
   }
 
-  SizedBox materiacard() {
-    return SizedBox(
-      child: Padding(
-        padding: EdgeInsets.only(left: 20, right: 20),
-        child: Column(
-          spacing: 10,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  "Cálculo II",
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+  GestureDetector materiacard(Materia materia) {
+    return GestureDetector(
+      child: SizedBox(
+        child: Padding(
+          padding: EdgeInsets.only(left: 20, right: 20),
+          child: Column(
+            spacing: 10,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    materia.nome,
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    materia.media().ceilToDouble().toString(),
+                    style: TextStyle(fontSize: 20),
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "Faltas: ${materia.faltas()}/${materia.limite_falta}",
+                    style: TextStyle(fontSize: 16),
+                  ),
+                  Text(
+                    "${materia.limite_falta == 0 ? 0.0 : (materia.faltas() / materia.limite_falta).clamp(0.0, 1.0).toStringAsFixed(1)}%",
+                    style: TextStyle(fontSize: 16),
+                  ),
+                ],
+              ),
+              SizedBox(
+                child: LinearProgressIndicator(
+                  value: materia.limite_falta == 0
+                      ? 0.0
+                      : (materia.faltas() / materia.limite_falta).clamp(
+                          0.0,
+                          1.0,
+                        ),
+                  color: Colors.green,
                 ),
-                Text("8.2", style: TextStyle(fontSize: 20)),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text("Faltas: 4/16", style: TextStyle(fontSize: 16)),
-                Text("25%", style: TextStyle(fontSize: 16)),
-              ],
-            ),
-            SizedBox(
-              child: LinearProgressIndicator(value: 0.2, color: Colors.green),
-            ),
-            Divider(),
-          ],
+              ),
+              Divider(),
+            ],
+          ),
         ),
       ),
     );
