@@ -1,20 +1,30 @@
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studytracker_v2/model/localbank.dart';
 
 import 'dart:math';
 
+import 'package:studytracker_v2/model/models.dart';
+
 class FaltaInputPage extends StatefulWidget {
-  FaltaInputPage({super.key});
+  final Materia materia;
+  FaltaInputPage({required this.materia, super.key});
 
   @override
   State<FaltaInputPage> createState() => _FaltaInputPageState();
 }
 
 class _FaltaInputPageState extends State<FaltaInputPage> {
-  List<int> dias_semana = [6, 7, 4];
+  AppSession _session = AppSession();
   ValueNotifier<int> tipo_falta = ValueNotifier<int>(0);
+  ValueNotifier<bool> cansave = ValueNotifier<bool>(false);
+  ValueNotifier<bool> error = ValueNotifier<bool>(false);
+  ValueNotifier<DateTime> dataselecioanda = ValueNotifier<DateTime>(
+    DateTime.now(),
+  );
 
   DateTime return_weekday() {
+    List<int> dias_semana = widget.materia.diasaula;
     DateTime dia_atual = DateTime.now();
     DateTime data_modificada = dia_atual;
     for (int i = 0; i < 7; i++) {
@@ -26,9 +36,24 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
     return data_modificada;
   }
 
+  bool checkcansave() {
+    for (Presenca datas in widget.materia.presencas) {
+      if (datas.data.day == dataselecioanda.value.day &&
+          datas.data.month == dataselecioanda.value.month &&
+          datas.data.year == dataselecioanda.value.year) {
+        error.value = true;
+        return false;
+      }
+    }
+    error.value = false;
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
     DateTime datapermitidas = return_weekday();
+    Materia _materia = widget.materia;
+    List<int> dias_semana = _materia.diasaula;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(backgroundColor: Colors.transparent),
@@ -50,6 +75,37 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
                   dataselector(datapermitidas),
                   SizedBox(height: 20),
                   tipofaltacontainer(),
+                  SizedBox(height: 20),
+
+                  ValueListenableBuilder(
+                    valueListenable: error,
+                    builder: (context, value, child) {
+                      return Visibility(
+                        visible: error.value,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          alignment: Alignment.center,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 10,
+                            ),
+                            child: Text(
+                              "Data já foi registrada como falta!",
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
 
                   SizedBox(height: 20),
 
@@ -71,7 +127,22 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
     return Center(
       child: GestureDetector(
         onTap: () {
-          Navigator.pop(context);
+          if (checkcansave() == true) {
+            _session.insert_presenca(
+              tipo_falta.value == 0
+                  ? PresencaTipo.Falta
+                  : PresencaTipo.Falta_Justificada,
+              Presenca(
+                materia_id: widget.materia.id,
+                data: dataselecioanda.value,
+                tipo: tipo_falta.value == 0
+                    ? PresencaTipo.Falta
+                    : PresencaTipo.Falta_Justificada,
+              ),
+              widget.materia,
+            );
+            Navigator.pop(context);
+          }
         },
         child: Container(
           decoration: BoxDecoration(
@@ -95,6 +166,21 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
   }
 
   Center alertcard() {
+    int faltas = widget.materia.faltas();
+    int limite = widget.materia.limite_falta;
+    Materia _materia = widget.materia;
+    final ratio = _materia.limite_falta == 0
+        ? 0.0
+        : (_materia.faltas() / _materia.limite_falta).clamp(0.0, 1.0);
+
+    Color cor_progressbar;
+    if (ratio < 0.5) {
+      cor_progressbar = Colors.green;
+    } else if (ratio < 0.7) {
+      cor_progressbar = Colors.yellow.shade700;
+    } else {
+      cor_progressbar = Colors.red;
+    }
     return Center(
       child: Container(
         decoration: BoxDecoration(
@@ -115,22 +201,22 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "10",
+                    tipo_falta.value == 0 ? "${faltas + 1}" : "${faltas}",
                     style: TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.bold,
-                      color: Colors.red,
+                      color: cor_progressbar,
                     ),
                   ),
-                  Text("/12 faltas"),
+                  Text("/${limite} faltas"),
                 ],
               ),
               SizedBox(
                 height: 5,
                 child: LinearProgressIndicator(
                   borderRadius: BorderRadius.circular(20),
-                  value: 0.8,
-                  color: Colors.red,
+                  value: ratio,
+                  color: cor_progressbar,
                 ),
               ),
             ],
@@ -217,7 +303,9 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
   GestureDetector dataselector(DateTime _datapermitida) {
     return GestureDetector(
       onTap: () async {
-        await showDatePicker(
+        List<int> dias_semana = widget.materia.diasaula;
+        DateTime? _data;
+        _data = await showDatePicker(
           context: context,
           firstDate: DateTime(DateTime.now().year - 6),
           lastDate: DateTime.now(),
@@ -227,6 +315,11 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
             return dias_semana.contains(day.weekday);
           },
         );
+        if (_data != null) {
+          setState(() {
+            dataselecioanda.value = _data!;
+          });
+        }
       },
       child: Container(
         width: double.infinity,
@@ -244,7 +337,7 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
             children: [
               Icon(Icons.calendar_month),
               Text(
-                "${_datapermitida.day}/${_datapermitida.month}/${_datapermitida.year}",
+                "${dataselecioanda.value.day}/${dataselecioanda.value.month}/${dataselecioanda.value.year}",
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
             ],

@@ -27,62 +27,68 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
       bottomNavigationBar: navbar(context, _session),
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.only(left: 10, right: 10),
-          child: Column(
-            spacing: 20,
-            children: [
-              // header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
+        child: ListenableBuilder(
+          listenable: _session,
+          builder: (context, child) {
+            return Padding(
+              padding: const EdgeInsets.only(left: 10, right: 10),
+              child: Column(
+                spacing: 20,
                 children: [
-                  Text(
-                    "Minhas matérias",
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
-                  ),
-                  // nova materia botão
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        PageRouteBuilder(
-                          pageBuilder:
-                              (context, animation, secondaryAnimation) {
-                                return Materiainput();
-                              },
-                          transitionDuration: Duration.zero,
-                          reverseTransitionDuration: Duration.zero,
+                  // header
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        "Minhas matérias",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 25,
                         ),
-                      );
-                    },
-                    child: Container(
-                      width: 150,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: Colors.deepPurpleAccent,
-                        borderRadius: BorderRadius.circular(15),
                       ),
-                      alignment: Alignment.center,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Icon(Icons.add, color: Colors.white),
-                          Text(
-                            "Nova Matéria",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
+                      // nova materia botão
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            PageRouteBuilder(
+                              pageBuilder:
+                                  (context, animation, secondaryAnimation) {
+                                    return Materiainput();
+                                  },
+                              transitionDuration: Duration.zero,
+                              reverseTransitionDuration: Duration.zero,
                             ),
+                          );
+                        },
+                        child: Container(
+                          width: 150,
+                          height: 50,
+                          decoration: BoxDecoration(
+                            color: Colors.deepPurpleAccent,
+                            borderRadius: BorderRadius.circular(15),
                           ),
-                        ],
+                          alignment: Alignment.center,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              Icon(Icons.add, color: Colors.white),
+                              Text(
+                                "Nova Matéria",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
-              // search box
-              /*
+                  // search box
+                  /*
               SizedBox(
                 child: TextField(
                   decoration: InputDecoration(
@@ -94,54 +100,79 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
                   ),
                 ),
               ),*/
-              // filtros
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  filterbtn("Todas", "todas"),
-                  filterbtn("Cursando", "cursando"),
-                  filterbtn("Concluidas", "concluidas"),
+                  // filtros
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      filterbtn("Todas", "todas"),
+                      filterbtn("Cursando", "cursando"),
+                      filterbtn("Concluidas", "concluidas"),
+                    ],
+                  ),
+                  ValueListenableBuilder(
+                    valueListenable: selected_index,
+                    builder: (context, value, child) {
+                      final filtro = selected_index.value;
+
+                      final materiasfiltradas = _session.materias.where((m) {
+                        switch (filtro) {
+                          case "cursando":
+                            return m.status == StatusMateria.Cursando.name;
+                          case "concluidas":
+                            return m.status == StatusMateria.Aprovado.name ||
+                                m.status == StatusMateria.Reprovado.name;
+                          default:
+                            return true; // "todas"
+                        }
+                      }).toList();
+                      print(materiasfiltradas);
+                      return SizedBox(
+                        height: 600,
+                        child: ListView.separated(
+                          itemBuilder: (context, index) {
+                            return materiacard(materiasfiltradas[index]);
+                          },
+                          separatorBuilder: (context, index) =>
+                              SizedBox(height: 20),
+                          itemCount: materiasfiltradas.length,
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
-              ValueListenableBuilder(
-                valueListenable: selected_index,
-                builder: (context, value, child) {
-                  List<Materia> materiasfiltradas = [];
-
-                  for (Materia materia in _session.materias) {
-                    if (selected_index.value == "todas") {
-                      materiasfiltradas.add(materia);
-                    } else if (selected_index.value == "cursando" &&
-                        materia.status == "Cursando") {
-                      materiasfiltradas.add(materia);
-                    } else if (selected_index.value == "concluidas" &&
-                        materia.status == "Aprovado") {
-                      materiasfiltradas.add(materia);
-                    }
-                  }
-                  print(materiasfiltradas);
-                  return SizedBox(
-                    height: 600,
-                    child: ListView.separated(
-                      itemBuilder: (context, index) {
-                        return materiacard(materiasfiltradas[index]);
-                      },
-                      separatorBuilder: (context, index) =>
-                          SizedBox(height: 20),
-                      itemCount: materiasfiltradas.length,
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
   GestureDetector materiacard(Materia materia) {
+    Color statuscolor = Colors.green;
+    Icon statusicon = Icon(Icons.check_circle, color: Colors.white);
+
+    if (materia.status == StatusMateria.Reprovado.name) {
+      statusicon = Icon(Icons.cancel, color: Colors.white);
+      statuscolor = Colors.red;
+    } else if (materia.status == StatusMateria.Perigo.name) {
+      statusicon = Icon(Icons.warning, color: Colors.yellow);
+      statuscolor = Colors.white;
+    }
+
+    final ratio = materia.limite_falta == 0
+        ? 0.0
+        : (materia.faltas() / materia.limite_falta).clamp(0.0, 1.0);
+
+    Color cor_progressbar;
+    if (ratio < 0.5) {
+      cor_progressbar = Colors.green;
+    } else if (ratio < 0.7) {
+      cor_progressbar = Colors.yellow.shade700;
+    } else {
+      cor_progressbar = Colors.red;
+    }
     return GestureDetector(
       onTap: () {
         // colocar o contexto da materia especifica
@@ -192,6 +223,35 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
                   Spacer(),
                   Icon(Icons.arrow_circle_right_rounded),
                 ],
+              ),
+              SizedBox(height: 10),
+              Container(
+                decoration: BoxDecoration(
+                  color: statuscolor,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 30,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    spacing: 20,
+                    children: [
+                      statusicon,
+                      Text(
+                        materia.status,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
               SizedBox(height: 10),
               Row(
@@ -268,11 +328,8 @@ class _MateriaHomePageState extends State<MateriaHomePage> {
                 child: SizedBox(
                   height: 6,
                   child: LinearProgressIndicator(
-                    value: (materia.faltas() / materia.limite_falta).clamp(
-                      0.0,
-                      1.0,
-                    ),
-                    color: Colors.green,
+                    value: ratio,
+                    color: cor_progressbar,
                     borderRadius: BorderRadius.circular(30),
                   ),
                 ),

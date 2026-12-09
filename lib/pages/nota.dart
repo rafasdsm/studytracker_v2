@@ -1,9 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:studytracker_v2/model/localbank.dart';
+import 'package:studytracker_v2/model/models.dart';
 
 class NotaInputPage extends StatefulWidget {
-  NotaInputPage({super.key});
+  final Materia materia;
+  NotaInputPage({required this.materia, super.key});
 
   @override
   State<NotaInputPage> createState() => _NotaInputPageState();
@@ -14,9 +17,11 @@ class _NotaInputPageState extends State<NotaInputPage> {
   TextEditingController nome_prova = TextEditingController();
   TextEditingController nota_prova = TextEditingController();
   TextEditingController peso_prova = TextEditingController();
-  ValueNotifier<String> tipo_nota = ValueNotifier<String>("prova");
+  ValueNotifier<String> tipo_nota = ValueNotifier<String>("Prova");
   ValueNotifier<DateTime> dataselecionada = ValueNotifier(DateTime.now());
   ValueNotifier<bool> cansave = ValueNotifier<bool>(false);
+  ValueNotifier<bool> data_selected = ValueNotifier<bool>(false);
+  ValueNotifier<bool> showwarning = ValueNotifier<bool>(false);
 
   @override
   void dispose() {
@@ -29,6 +34,17 @@ class _NotaInputPageState extends State<NotaInputPage> {
 
   void check_cansave() {
     setState(() {
+      if (nota_prova.text.isNotEmpty && peso_prova.text.isNotEmpty) {
+        double nota = double.tryParse(nota_prova.text) ?? 0;
+        int peso = int.tryParse(peso_prova.text) ?? 0;
+        if (peso > 0 && nota > 0) {
+          showwarning.value = true;
+        } else {
+          showwarning.value = false;
+        }
+      } else {
+        showwarning.value = false;
+      }
       if (nome_prova.text.isNotEmpty &&
           nota_prova.text.isNotEmpty &&
           peso_prova.text.isNotEmpty) {
@@ -39,8 +55,25 @@ class _NotaInputPageState extends State<NotaInputPage> {
       } else {
         cansave.value = false;
       }
+      print(showwarning.value);
     });
   }
+
+  double mediacomnota(double novanota, int novopeso) {
+    double somanota = 0;
+    double somapeso = 0;
+    List<Nota> notas = widget.materia.notas;
+    for (final n in notas) {
+      somanota += n.nota * n.peso;
+      somapeso += n.peso;
+    }
+    somanota += novanota * novopeso;
+    somapeso += novopeso;
+
+    return somanota / somapeso;
+  }
+
+  AppSession _session = AppSession();
 
   @override
   Widget build(BuildContext context) {
@@ -61,198 +94,226 @@ class _NotaInputPageState extends State<NotaInputPage> {
               style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
             ),
             // tipo de prova btn
-            ValueListenableBuilder(
-              valueListenable: prova,
-              builder: (context, value, child) {
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  spacing: 20,
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          prova.value = prova.value ? false : true;
-                          tipo_nota.value = "prova";
-                        });
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: prova.value
-                              ? Colors.deepPurpleAccent
-                              : Colors.grey.shade300,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 50,
-                            vertical: 20,
-                          ),
-                          child: Text(
-                            "Prova",
-                            style: TextStyle(
-                              color: prova.value ? Colors.white : Colors.black,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          prova.value = prova.value ? false : true;
-                          tipo_nota.value = "trabalho";
-                        });
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: prova.value == false
-                              ? Colors.deepPurpleAccent
-                              : Colors.grey.shade300,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 50,
-                            vertical: 20,
-                          ),
-                          child: Text(
-                            "Trabalho",
-                            style: TextStyle(
-                              color: prova.value == false
-                                  ? Colors.white
-                                  : Colors.black,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
+            tipoprovabtns(),
             // nome
-            TextField(
-              onChanged: (value) => check_cansave(),
-              controller: nome_prova,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                labelText: "Nome da Prova",
-              ),
-              keyboardType: TextInputType.text,
-            ),
+            nomeprovatextfield(),
             // nota e peso
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              spacing: 20,
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    child: TextField(
-                      onChanged: (value) => check_cansave(),
-                      controller: nota_prova,
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        labelText: "Nota da prova",
-                      ),
-                      keyboardType: TextInputType.number,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: SizedBox(
-                    child: TextField(
-                      onChanged: (value) => check_cansave(),
-                      controller: peso_prova,
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        labelText: "Peso",
-                      ),
-                      keyboardType: TextInputType.number,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            notapesoprovatextfield(),
             // selecioanar dia da avaliação
             // não vai precisar ser seletivo aos dias de aula
             datainput(context),
-            GestureDetector(
-              onTap: () {
-                Navigator.pop(context);
-              },
-              child: Container(
-                decoration: BoxDecoration(
-                  color: cansave.value
-                      ? Colors.deepPurpleAccent
-                      : Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                alignment: Alignment.center,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 40,
-                    vertical: 30,
-                  ),
-                  child: Text(
-                    "Salvar",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: cansave.value ? Colors.white : Colors.black,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            savebtn(context),
             // quanto vai ficar de média com a nota
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.grey.shade200,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              alignment: Alignment.center,
-              child: Padding(
-                padding: const EdgeInsets.all(10.0),
-                child: Row(
-                  spacing: 10,
-                  children: [
-                    Icon(
-                      Icons.arrow_upward_sharp,
-                      size: 50,
-                      color: Colors.green,
-                    ),
-                    Text(
-                      "Média com a nota da availiação: 8.8",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14,
-                      ),
-                      softWrap: true,
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            warningcontainer(),
           ],
         ),
       ),
     );
   }
 
+  ValueListenableBuilder warningcontainer() {
+    double novanota = double.tryParse(nota_prova.text) ?? 0;
+    int novopeso = int.tryParse(peso_prova.text) ?? 0;
+    double novamedia = mediacomnota(novanota, novopeso).ceilToDouble();
+    Icon arrow = novamedia < widget.materia.media()
+        ? Icon(Icons.arrow_downward_sharp, size: 50, color: Colors.red)
+        : Icon(Icons.arrow_upward_sharp, size: 50, color: Colors.green);
+    return ValueListenableBuilder(
+      valueListenable: showwarning,
+      builder: (context, value, child) {
+        return Visibility(
+          visible: showwarning.value,
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.grey.shade200,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            alignment: Alignment.center,
+            child: Padding(
+              padding: const EdgeInsets.all(10.0),
+              child: Row(
+                spacing: 10,
+                children: [
+                  arrow,
+                  Text(
+                    "Média com a nota da availiação: ${novamedia}",
+                    style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+                    softWrap: true,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  GestureDetector savebtn(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        if (cansave.value) {
+          double valor_nota = double.tryParse(nota_prova.text) ?? 0;
+          String _nome_prova = nome_prova.text;
+          String tiponota = tipo_nota.value;
+          int peso = int.tryParse(peso_prova.text) ?? 0;
+          DateTime data = dataselecionada.value;
+          Nota _nota = Nota(
+            nome: _nome_prova,
+            materia_id: widget.materia.id,
+            peso: peso,
+            nota: valor_nota,
+            tipo: tiponota,
+            data: data,
+          );
+          _session.insert_nota(widget.materia, _nota);
+          print(_nota);
+          Navigator.pop(context);
+        }
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: cansave.value ? Colors.deepPurpleAccent : Colors.grey.shade300,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        alignment: Alignment.center,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 30),
+          child: Text(
+            "Salvar",
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: cansave.value ? Colors.white : Colors.black,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Row notapesoprovatextfield() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: 20,
+      children: [
+        Expanded(
+          child: SizedBox(
+            child: TextField(
+              onChanged: (value) => check_cansave(),
+              controller: nota_prova,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                labelText: "Nota da prova",
+              ),
+              keyboardType: TextInputType.number,
+            ),
+          ),
+        ),
+        Expanded(
+          child: SizedBox(
+            child: TextField(
+              onChanged: (value) => check_cansave(),
+              controller: peso_prova,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                labelText: "Peso",
+              ),
+              keyboardType: TextInputType.number,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  TextField nomeprovatextfield() {
+    return TextField(
+      onChanged: (value) => check_cansave(),
+      controller: nome_prova,
+      decoration: InputDecoration(
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        labelText: "Nome da Prova",
+      ),
+      keyboardType: TextInputType.text,
+    );
+  }
+
+  ValueListenableBuilder<bool> tipoprovabtns() {
+    return ValueListenableBuilder(
+      valueListenable: prova,
+      builder: (context, value, child) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          spacing: 20,
+          children: [
+            GestureDetector(
+              onTap: () {
+                setState(() {
+                  prova.value = prova.value ? false : true;
+                  tipo_nota.value = "Prova";
+                });
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  color: prova.value
+                      ? Colors.deepPurpleAccent
+                      : Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 50, vertical: 20),
+                  child: Text(
+                    "Prova",
+                    style: TextStyle(
+                      color: prova.value ? Colors.white : Colors.black,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            GestureDetector(
+              onTap: () {
+                setState(() {
+                  prova.value = prova.value ? false : true;
+                  tipo_nota.value = "Trabalho";
+                });
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  color: prova.value == false
+                      ? Colors.deepPurpleAccent
+                      : Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 50, vertical: 20),
+                  child: Text(
+                    "Trabalho",
+                    style: TextStyle(
+                      color: prova.value == false ? Colors.white : Colors.black,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   ValueListenableBuilder datainput(BuildContext context) {
-    ValueNotifier<bool> selected = ValueNotifier<bool>(false);
     DateTime? data;
     return ValueListenableBuilder(
-      valueListenable: selected,
+      valueListenable: data_selected,
       builder: (context, value, child) {
         return GestureDetector(
           onTap: () async {
@@ -267,15 +328,16 @@ class _NotaInputPageState extends State<NotaInputPage> {
               cancelText: "Cancelar",
               initialEntryMode: DatePickerEntryMode.calendarOnly,
             );
-            if (data != null) {
-              selected.value = true;
+
+            setState(() {
+              data_selected.value = true;
               dataselecionada.value = data!;
-            }
+            });
           },
           child: Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: selected.value == false
+                color: data_selected.value == false
                     ? Colors.grey.shade200
                     : Colors.deepPurpleAccent,
                 borderRadius: BorderRadius.circular(10),
@@ -292,17 +354,17 @@ class _NotaInputPageState extends State<NotaInputPage> {
                   children: [
                     Icon(
                       Icons.calendar_month,
-                      color: selected.value == false
+                      color: data_selected.value == false
                           ? Colors.black
                           : Colors.white,
                     ),
                     Text(
-                      selected.value == false
+                      data_selected.value == false
                           ? "${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}"
-                          : "${data!.day}/${data!.month}/${data!.year}",
+                          : "${dataselecionada.value.day}/${dataselecionada.value.month}/${dataselecionada.value.year}",
                       style: TextStyle(
                         fontSize: 15,
-                        color: selected.value == false
+                        color: data_selected.value == false
                             ? Colors.black
                             : Colors.white,
                       ),

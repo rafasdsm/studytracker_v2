@@ -4,12 +4,7 @@ enum PresencaTipo { Falta, Falta_Justificada, Presenca }
 
 enum StatusIcon { Aprovado, Reprovado, PerigoNota, PerigoFalta, Cursando }
 
-enum StatusMateria {
-  Aprovado,
-  Cursando,
-  Perigo,
-  Reprovado
-}
+enum StatusMateria { Aprovado, Cursando, Perigo, Reprovado }
 
 class Materia {
   int id;
@@ -25,6 +20,11 @@ class Materia {
   late double percentual_falta;
   String status = StatusMateria.Cursando.name;
   List<int> diasaula;
+
+  int diasDeAula() {
+    if (cargadiaria <= 0) return 0;
+    return (cargatotal / cargadiaria).ceil();
+  }
 
   Map<String, bool> diasaula_tomap() {
     Map<String, bool> result = {
@@ -77,7 +77,7 @@ class Materia {
   }
 
   double media() {
-    if (notas.isEmpty) return 0;
+    if (notas.isEmpty || notas.length <= 1) return 0;
     double somanota = 0;
     double somapeso = 0;
     for (final n in notas) {
@@ -139,6 +139,7 @@ class Presenca {
 class Nota {
   int? id;
   int materia_id;
+  String nome;
   int peso;
   double nota;
   String tipo;
@@ -146,6 +147,7 @@ class Nota {
 
   Nota({
     this.id,
+    required this.nome,
     required this.materia_id,
     required this.peso,
     required this.nota,

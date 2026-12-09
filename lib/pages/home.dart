@@ -3,6 +3,7 @@ import 'package:studytracker_v2/components/bottomnav.dart';
 import 'package:studytracker_v2/model/localbank.dart';
 import 'package:studytracker_v2/model/models.dart';
 import 'package:studytracker_v2/pages/materias/materiaHomepage.dart';
+import 'package:studytracker_v2/pages/materias/materiaspecificpage.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -222,6 +223,18 @@ class _HomePageState extends State<HomePage> {
 
   GestureDetector materiacard(Materia materia) {
     return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          PageRouteBuilder(
+            pageBuilder: (context, animation, secondaryAnimation) {
+              return Materiaspecificpage(materia: materia);
+            },
+            transitionDuration: Duration.zero,
+            reverseTransitionDuration: Duration.zero,
+          ),
+        );
+      },
       child: SizedBox(
         child: Padding(
           padding: EdgeInsets.only(left: 20, right: 20),

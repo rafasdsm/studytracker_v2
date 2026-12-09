@@ -17,16 +17,33 @@ class AppSession extends ChangeNotifier {
   DateTime data_atual = DateTime.now();
   List<String> alertas = [];
 
-  void change_pageindex(int index){
-    if(pageindex != index){
+  void change_pageindex(int index) {
+    if (pageindex != index) {
       pageindex = index;
       notifyListeners();
     }
   }
 
-  void update_status() {
-    for (Materia materia in materias) {
-      materia.update_status();
+  void endmateria(Materia targetmateria) {
+    Materia _materia = materias[materias.indexOf(targetmateria)];
+    double media = _materia.media();
+    int faltas = _materia.faltas();
+    int presencas = 0;
+
+    for (Presenca pre in _materia.presencas) {
+      if (pre.tipo == PresencaTipo.Presenca) {
+        presencas++;
+      }
+    }
+
+    if (media >= _materia.mediaminima && faltas <= _materia.limite_falta) {
+      _materia.status = StatusMateria.Aprovado.name;
+    } else if (media < _materia.mediaminima ||
+        faltas >= _materia.limite_falta) {
+      _materia.status = StatusMateria.Reprovado.name;
+    }
+    if (presencas <= _materia.diasDeAula()) {
+      _materia.status = StatusMateria.Reprovado.name;
     }
     notifyListeners();
   }
@@ -65,5 +82,4 @@ class AppSession extends ChangeNotifier {
     materias.add(materia);
     notifyListeners();
   }
-
 }
