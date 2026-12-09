@@ -1,21 +1,18 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/model/localbank.dart';
-
-import 'dart:math';
 
 import 'package:studytracker_v2/model/models.dart';
 
 class FaltaInputPage extends StatefulWidget {
   final Materia materia;
-  FaltaInputPage({required this.materia, super.key});
+  const FaltaInputPage({required this.materia, super.key});
 
   @override
   State<FaltaInputPage> createState() => _FaltaInputPageState();
 }
 
 class _FaltaInputPageState extends State<FaltaInputPage> {
-  AppSession _session = AppSession();
+  final AppSession _session = AppSession();
   ValueNotifier<int> tipo_falta = ValueNotifier<int>(0);
   ValueNotifier<bool> cansave = ValueNotifier<bool>(false);
   ValueNotifier<bool> error = ValueNotifier<bool>(false);
@@ -24,16 +21,16 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
   );
 
   DateTime return_weekday() {
-    List<int> dias_semana = widget.materia.diasaula;
-    DateTime dia_atual = DateTime.now();
-    DateTime data_modificada = dia_atual;
+    List<int> diasSemana = widget.materia.diasaula;
+    DateTime diaAtual = DateTime.now();
+    DateTime dataModificada = diaAtual;
     for (int i = 0; i < 7; i++) {
-      if (dias_semana.contains(data_modificada.weekday)) {
-        return data_modificada;
+      if (diasSemana.contains(dataModificada.weekday)) {
+        return dataModificada;
       }
-      data_modificada = data_modificada.subtract(Duration(days: 1));
+      dataModificada = dataModificada.subtract(Duration(days: 1));
     }
-    return data_modificada;
+    return dataModificada;
   }
 
   bool checkcansave() {
@@ -52,8 +49,8 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
   @override
   Widget build(BuildContext context) {
     DateTime datapermitidas = return_weekday();
-    Materia _materia = widget.materia;
-    List<int> dias_semana = _materia.diasaula;
+    Materia materia = widget.materia;
+    List<int> diasSemana = materia.diasaula;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(backgroundColor: Colors.transparent),
@@ -168,18 +165,18 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
   Center alertcard() {
     int faltas = widget.materia.faltas();
     int limite = widget.materia.limite_falta;
-    Materia _materia = widget.materia;
-    final ratio = _materia.limite_falta == 0
+    Materia materia = widget.materia;
+    final ratio = materia.limite_falta == 0
         ? 0.0
-        : (_materia.faltas() / _materia.limite_falta).clamp(0.0, 1.0);
+        : (materia.faltas() / materia.limite_falta).clamp(0.0, 1.0);
 
-    Color cor_progressbar;
+    Color corProgressbar;
     if (ratio < 0.5) {
-      cor_progressbar = Colors.green;
+      corProgressbar = Colors.green;
     } else if (ratio < 0.7) {
-      cor_progressbar = Colors.yellow.shade700;
+      corProgressbar = Colors.yellow.shade700;
     } else {
-      cor_progressbar = Colors.red;
+      corProgressbar = Colors.red;
     }
     return Center(
       child: Container(
@@ -201,14 +198,14 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    tipo_falta.value == 0 ? "${faltas + 1}" : "${faltas}",
+                    tipo_falta.value == 0 ? "${faltas + 1}" : "$faltas",
                     style: TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.bold,
-                      color: cor_progressbar,
+                      color: corProgressbar,
                     ),
                   ),
-                  Text("/${limite} faltas"),
+                  Text("/$limite faltas"),
                 ],
               ),
               SizedBox(
@@ -216,7 +213,7 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
                 child: LinearProgressIndicator(
                   borderRadius: BorderRadius.circular(20),
                   value: ratio,
-                  color: cor_progressbar,
+                  color: corProgressbar,
                 ),
               ),
             ],
@@ -300,24 +297,24 @@ class _FaltaInputPageState extends State<FaltaInputPage> {
     );
   }
 
-  GestureDetector dataselector(DateTime _datapermitida) {
+  GestureDetector dataselector(DateTime datapermitida) {
     return GestureDetector(
       onTap: () async {
-        List<int> dias_semana = widget.materia.diasaula;
-        DateTime? _data;
-        _data = await showDatePicker(
+        List<int> diasSemana = widget.materia.diasaula;
+        DateTime? data;
+        data = await showDatePicker(
           context: context,
           firstDate: DateTime(DateTime.now().year - 6),
           lastDate: DateTime.now(),
           initialEntryMode: DatePickerEntryMode.calendarOnly,
-          currentDate: _datapermitida,
+          currentDate: datapermitida,
           selectableDayPredicate: (day) {
-            return dias_semana.contains(day.weekday);
+            return diasSemana.contains(day.weekday);
           },
         );
-        if (_data != null) {
+        if (data != null) {
           setState(() {
-            dataselecioanda.value = _data!;
+            dataselecioanda.value = data!;
           });
         }
       },

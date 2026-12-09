@@ -28,16 +28,17 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Column homeui(AppSession _session) {
+  Column homeui(AppSession session) {
     int faltasgerais = 0;
     double mediageral = 0;
-    for (Materia materia in _session.materias) {
+    for (Materia materia in session.materias) {
       faltasgerais += materia.faltas() - materia.limite_falta;
       mediageral += materia.media();
     }
-    mediageral = mediageral / _session.materias.length;
+    mediageral = mediageral / session.materias.length;
     return Column(
       children: [
+        SizedBox(height: 20),
         Row(
           spacing: 10,
           children: [
@@ -153,7 +154,7 @@ class _HomePageState extends State<HomePage> {
                       ),
 
                       Text(
-                        _session.materias.length.toString(),
+                        session.materias.length.toString(),
                         style: TextStyle(
                           fontSize: 30,
                           color: Colors.deepPurpleAccent,
@@ -180,7 +181,7 @@ class _HomePageState extends State<HomePage> {
               ),
               GestureDetector(
                 onTap: () {
-                  _session.pageindex = 1;
+                  session.pageindex = 1;
                   Navigator.push(
                     context,
                     PageRouteBuilder(
@@ -206,13 +207,13 @@ class _HomePageState extends State<HomePage> {
         ),
         SizedBox(height: 20),
         Visibility(
-          visible: _session.materias.length > 0 ? true : false,
+          visible: session.materias.isNotEmpty ? true : false,
           child: SizedBox(
             height: 500,
             child: ListView.builder(
-              itemCount: _session.materias.length,
+              itemCount: session.materias.length,
               itemBuilder: (context, index) {
-                return materiacard(_session.materias[index]);
+                return materiacard(session.materias[index]);
               },
             ),
           ),

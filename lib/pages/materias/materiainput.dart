@@ -10,7 +10,7 @@ class Materiainput extends StatefulWidget {
 }
 
 class _MyWidgetState extends State<Materiainput> {
-  AppSession _session = AppSession();
+  final AppSession _session = AppSession();
   ValueNotifier<Map<String, bool>> dias = ValueNotifier<Map<String, bool>>({});
   ValueNotifier<bool> cansave_partial = ValueNotifier<bool>(false);
   ValueNotifier<bool> cansave = ValueNotifier(false);
@@ -67,15 +67,15 @@ class _MyWidgetState extends State<Materiainput> {
           porcentagem_presenca.text.isNotEmpty &&
           dias.value.containsValue(true)) {
         int horas = int.tryParse(horas_total.text) ?? 0;
-        int hora_d = int.tryParse(horas_diaria.text) ?? 0;
+        int horaD = int.tryParse(horas_diaria.text) ?? 0;
         double mediaminima = double.tryParse(media_minima.text) ?? 0;
         int porcentagem = int.tryParse(porcentagem_presenca.text) ?? 0;
         if (horas > 0 &&
-            hora_d > 0 &&
+            horaD > 0 &&
             mediaminima > 0 &&
             porcentagem > 0 &&
             porcentagem <= 100 &&
-            hora_d < horas) {
+            horaD < horas) {
           cansave.value = true;
         } else {
           cansave.value = false;
@@ -89,8 +89,8 @@ class _MyWidgetState extends State<Materiainput> {
   void save_materia() {
     String nome = nome_materia.text;
     String professor = professor_materia.text;
-    int horas_totais = int.parse(horas_total.text);
-    int hora_diaria = int.parse(horas_diaria.text);
+    int horasTotais = int.parse(horas_total.text);
+    int horaDiaria = int.parse(horas_diaria.text);
     double media = double.parse(media_minima.text);
     int porcentual = int.parse(porcentagem_presenca.text);
     List<int> diasmateria = [];
@@ -103,8 +103,8 @@ class _MyWidgetState extends State<Materiainput> {
     }
     _session.insert_materia(
       Materia(
-        cargadiaria: hora_diaria,
-        cargatotal: horas_totais,
+        cargadiaria: horaDiaria,
+        cargatotal: horasTotais,
         mediaminima: media,
         nome: nome,
         professor: professor,
@@ -116,9 +116,9 @@ class _MyWidgetState extends State<Materiainput> {
 
   @override
   Widget build(BuildContext context) {
-    List<GestureDetector> _dayslist = [];
+    List<GestureDetector> dayslist = [];
     for (String day in dias.value.keys) {
-      _dayslist.add(daysbtn(day));
+      dayslist.add(daysbtn(day));
     }
     return Scaffold(
       appBar: AppBar(backgroundColor: Colors.transparent, elevation: 1),
@@ -226,7 +226,7 @@ class _MyWidgetState extends State<Materiainput> {
                   runSpacing: 10,
                   direction: Axis.horizontal,
                   alignment: WrapAlignment.center,
-                  children: _dayslist,
+                  children: dayslist,
                 ),
               ),
               SizedBox(height: 20),
@@ -284,7 +284,7 @@ class _MyWidgetState extends State<Materiainput> {
                   Expanded(
                     child: Text(
                       dadosValidos
-                          ? "Com ${cargaTotal}H de carga horária e ${porcentagemPresenca}% de presença mínima, você poderá ter até $faltasPermitidas faltas."
+                          ? "Com ${cargaTotal}H de carga horária e $porcentagemPresenca% de presença mínima, você poderá ter até $faltasPermitidas faltas."
                           : "Verifique as cargas horárias informadas.",
                       softWrap: true,
                       style: TextStyle(

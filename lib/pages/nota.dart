@@ -1,12 +1,10 @@
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/model/localbank.dart';
 import 'package:studytracker_v2/model/models.dart';
 
 class NotaInputPage extends StatefulWidget {
   final Materia materia;
-  NotaInputPage({required this.materia, super.key});
+  const NotaInputPage({required this.materia, super.key});
 
   @override
   State<NotaInputPage> createState() => _NotaInputPageState();
@@ -73,7 +71,7 @@ class _NotaInputPageState extends State<NotaInputPage> {
     return somanota / somapeso;
   }
 
-  AppSession _session = AppSession();
+  final AppSession _session = AppSession();
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +134,7 @@ class _NotaInputPageState extends State<NotaInputPage> {
                 children: [
                   arrow,
                   Text(
-                    "Média com a nota da availiação: ${novamedia}",
+                    "Média com a nota da availiação: $novamedia",
                     style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
                     softWrap: true,
                   ),
@@ -153,21 +151,21 @@ class _NotaInputPageState extends State<NotaInputPage> {
     return GestureDetector(
       onTap: () {
         if (cansave.value) {
-          double valor_nota = double.tryParse(nota_prova.text) ?? 0;
+          double valorNota = double.tryParse(nota_prova.text) ?? 0;
           String _nome_prova = nome_prova.text;
           String tiponota = tipo_nota.value;
           int peso = int.tryParse(peso_prova.text) ?? 0;
           DateTime data = dataselecionada.value;
-          Nota _nota = Nota(
+          Nota nota = Nota(
             nome: _nome_prova,
             materia_id: widget.materia.id,
             peso: peso,
-            nota: valor_nota,
+            nota: valorNota,
             tipo: tiponota,
             data: data,
           );
-          _session.insert_nota(widget.materia, _nota);
-          print(_nota);
+          _session.insert_nota(widget.materia, nota);
+          print(nota);
           Navigator.pop(context);
         }
       },
@@ -315,26 +313,26 @@ class _NotaInputPageState extends State<NotaInputPage> {
     return ValueListenableBuilder(
       valueListenable: data_selected,
       builder: (context, value, child) {
-        return GestureDetector(
-          onTap: () async {
-            data = await showDatePicker(
-              initialDate: DateTime.now(),
-              currentDate: DateTime.now(),
-              context: context,
-              firstDate: DateTime(DateTime.now().year - 6),
-              lastDate: DateTime.now(),
-              helpText: "Dia da avaliação",
-              confirmText: "Ok",
-              cancelText: "Cancelar",
-              initialEntryMode: DatePickerEntryMode.calendarOnly,
-            );
+        return Expanded(
+          child: GestureDetector(
+            onTap: () async {
+              data = await showDatePicker(
+                initialDate: DateTime.now(),
+                currentDate: DateTime.now(),
+                context: context,
+                firstDate: DateTime(DateTime.now().year - 6),
+                lastDate: DateTime.now(),
+                helpText: "Dia da avaliação",
+                confirmText: "Ok",
+                cancelText: "Cancelar",
+                initialEntryMode: DatePickerEntryMode.calendarOnly,
+              );
 
-            setState(() {
-              data_selected.value = true;
-              dataselecionada.value = data!;
-            });
-          },
-          child: Expanded(
+              setState(() {
+                data_selected.value = true;
+                dataselecionada.value = data!;
+              });
+            },
             child: Container(
               decoration: BoxDecoration(
                 color: data_selected.value == false
