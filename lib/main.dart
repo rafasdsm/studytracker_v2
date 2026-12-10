@@ -2,10 +2,16 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:material_ui/material_ui.dart';
-
+import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:studytracker_v2/model/localbank.dart';
 import 'package:studytracker_v2/pages/home.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Hive.initFlutter();
+  await Hive.openBox("StudyTracker");
+  AppSession().load_databank();
+
   runApp(MainApp());
 }
 
