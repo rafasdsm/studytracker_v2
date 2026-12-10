@@ -332,43 +332,38 @@ class _NotaInputPageState extends State<NotaInputPage> {
               dataselecionada.value = data!;
             });
           },
-          child: Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: data_selected.value == false
-                    ? Colors.grey.shade200
-                    : Colors.deepPurpleAccent,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 10,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  spacing: 10,
-                  children: [
-                    Icon(
-                      Icons.calendar_month,
+          child: Container(
+            decoration: BoxDecoration(
+              color: data_selected.value == false
+                  ? Colors.grey.shade200
+                  : Colors.deepPurpleAccent,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                spacing: 10,
+                children: [
+                  Icon(
+                    Icons.calendar_month,
+                    color: data_selected.value == false
+                        ? Colors.black
+                        : Colors.white,
+                  ),
+                  Text(
+                    data_selected.value == false
+                        ? "${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}"
+                        : "${dataselecionada.value.day}/${dataselecionada.value.month}/${dataselecionada.value.year}",
+                    style: TextStyle(
+                      fontSize: 15,
                       color: data_selected.value == false
                           ? Colors.black
                           : Colors.white,
                     ),
-                    Text(
-                      data_selected.value == false
-                          ? "${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}"
-                          : "${dataselecionada.value.day}/${dataselecionada.value.month}/${dataselecionada.value.year}",
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: data_selected.value == false
-                            ? Colors.black
-                            : Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

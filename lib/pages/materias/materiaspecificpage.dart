@@ -83,44 +83,28 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
           listenable: _session,
           builder: (context, child) {
             return Column(
-              spacing: 20,
               children: [
-                //cards: falta e faltas
                 faltamediacard(materia),
-
-                //input buttons - nota - falta
+                const SizedBox(height: 12),
                 faltanotabtns(context, materia),
-                // filtros
-                // a fazer:
-                // colocar um listview.builder
-                ValueListenableBuilder(
-                  valueListenable: _notafilter,
-                  builder: (context, value, child) {
-                    return Column(
-                      children: [
-                        filtrocontainer(),
-                        // substituir por um listview
-                        SizedBox(height: 20),
-                        ListenableBuilder(
-                          listenable: _session,
-                          builder: (context, child) {
-                            presenca = build_presenca_cards();
-                            nota = build_notas_cards();
-                            return SizedBox(
-                              height: 500,
-                              child: SingleChildScrollView(
-                                child: Column(
-                                  children: _notafilter.value == false
-                                      ? presenca
-                                      : nota,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    );
-                  },
+                const SizedBox(height: 12),
+                filtrocontainer(),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: _notafilter,
+                    builder: (context, mostrarNotas, _) {
+                      final itens = mostrarNotas
+                          ? build_notas_cards()
+                          : build_presenca_cards();
+                      return ListView(
+                        padding: const EdgeInsets.only(
+                          bottom: 90,
+                        ), // espaço p/ o botão flutuante
+                        children: itens,
+                      );
+                    },
+                  ),
                 ),
               ],
             );
@@ -132,92 +116,39 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
 
   Row faltanotabtns(BuildContext context, Materia materia) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       spacing: 10,
       children: [
-        // nota btn
-        GestureDetector(
-          onTap: () {
-            Navigator.push(
+        Expanded(
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.deepPurpleAccent,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            onPressed: () => Navigator.push(
               context,
-              PageRouteBuilder(
-                pageBuilder: (context, animation, secondaryAnimation) {
-                  return NotaInputPage(materia: materia);
-                },
-                transitionDuration: Duration.zero,
-                reverseTransitionDuration: Duration.zero,
-              ),
-            );
-          },
-          child: Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.deepPurpleAccent,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(10.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  spacing: 10,
-                  children: [
-                    Icon(Icons.book, color: Colors.white),
-                    Text(
-                      "Nova nota",
-                      style: TextStyle(
-                        fontSize: 20,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
+              MaterialPageRoute(
+                builder: (_) => NotaInputPage(materia: materia),
               ),
             ),
+            icon: const Icon(Icons.book),
+            label: const Text("Nova nota"),
           ),
         ),
-        // falta btn
-        GestureDetector(
-          onTap: () {
-            Navigator.push(
+        Expanded(
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.black,
+              side: const BorderSide(color: Colors.black, width: 2),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            onPressed: () => Navigator.push(
               context,
-              PageRouteBuilder(
-                pageBuilder: (context, animation, secondaryAnimation) {
-                  return FaltaInputPage(materia: materia);
-                },
-                transitionDuration: Duration.zero,
-                reverseTransitionDuration: Duration.zero,
-              ),
-            );
-          },
-          child: Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                border: BoxBorder.all(color: Colors.black, width: 2),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(10.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  spacing: 10,
-                  children: [
-                    Icon(Icons.calendar_month, color: Colors.black),
-                    Text(
-                      'Registrar Falta',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
+              MaterialPageRoute(
+                builder: (_) => FaltaInputPage(materia: materia),
               ),
             ),
+            icon: const Icon(Icons.calendar_month),
+            label: const Text("Registrar falta"),
           ),
         ),
       ],
@@ -413,94 +344,33 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
     );
   }
 
-  Container filtrocontainer() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.grey.shade300,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(10.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          spacing: 20,
-          children: [
-            Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  setState(() {
-                    if (_notafilter.value == false) {
-                      _notafilter.value = true;
-                    }
-                  });
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: _notafilter.value == false
-                        ? Colors.grey.shade200
-                        : Colors.deepPurpleAccent,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  alignment: Alignment.center,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 20,
-                    ),
-                    child: Text(
-                      "Notas(${widget.materia.notas.length})",
-                      style: TextStyle(
-                        color: _notafilter.value == false
-                            ? Colors.black
-                            : Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+  Widget filtrocontainer() {
+    return ValueListenableBuilder<bool>(
+      valueListenable: _notafilter,
+      builder: (context, mostrarNotas, _) {
+        return SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<bool>(
+            showSelectedIcon: false,
+            style: SegmentedButton.styleFrom(
+              selectedBackgroundColor: Colors.deepPurpleAccent,
+              selectedForegroundColor: Colors.white,
             ),
-            Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  setState(() {
-                    if (_notafilter.value == true) {
-                      _notafilter.value = false;
-                    }
-                  });
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: _notafilter.value == true
-                        ? Colors.grey.shade200
-                        : Colors.deepPurpleAccent,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  alignment: Alignment.center,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 20,
-                    ),
-                    child: Text(
-                      "Presenças(${widget.materia.presencas.length})",
-                      style: TextStyle(
-                        color: _notafilter.value == true
-                            ? Colors.black
-                            : Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
+            segments: [
+              ButtonSegment(
+                value: true,
+                label: Text("Notas (${widget.materia.notas.length})"),
               ),
-            ),
-          ],
-        ),
-      ),
+              ButtonSegment(
+                value: false,
+                label: Text("Presenças (${widget.materia.presencas.length})"),
+              ),
+            ],
+            selected: {mostrarNotas},
+            onSelectionChanged: (s) => _notafilter.value = s.first,
+          ),
+        );
+      },
     );
   }
 }

@@ -1,9 +1,10 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/model/models.dart';
+import 'package:hive_ce/hive_ce.dart';
 
 class AppSession extends ChangeNotifier {
   static AppSession? _instance;
+
   AppSession._();
 
   factory AppSession() {
@@ -16,12 +17,22 @@ class AppSession extends ChangeNotifier {
   DateTime data_atual = DateTime.now();
   List<String> alertas = [];
 
-
   void change_pageindex(int index) {
     if (pageindex != index) {
       pageindex = index;
       notifyListeners();
     }
+  }
+
+  void load_databank() {
+    final db = Hive.box("StudyTracker");
+    final data = db.get("materias", defaultValue: []) as List;
+    materias = data.map((m) => Materia.fromMap(Map.from(m))).toList();
+  }
+
+  Future<void> save_databank() async {
+    final db = Hive.box("StudyTracker");
+    await db.put("materias", materias.map((m) => m.toMap()).toList());
   }
 
   void endmateria(Materia targetmateria) {
@@ -38,13 +49,10 @@ class AppSession extends ChangeNotifier {
 
     if (media >= materia.mediaminima && faltas <= materia.limite_falta) {
       materia.status = StatusMateria.Aprovado.name;
-    } else if (media < materia.mediaminima ||
-        faltas >= materia.limite_falta) {
+    } else if (media < materia.mediaminima || faltas >= materia.limite_falta) {
       materia.status = StatusMateria.Reprovado.name;
     }
-    if (presencas <= materia.diasDeAula()) {
-      materia.status = StatusMateria.Reprovado.name;
-    }
+    save_databank();
     notifyListeners();
   }
 
@@ -59,27 +67,22 @@ class AppSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  void update_materia(Materia materia) {
-    try {
-      materias[materias.indexOf(materia)] = materia;
-    } catch (e) {
-      print(e);
-    }
-  }
-
   void insert_nota(Materia materia, Nota nota) {
     materias[materias.indexOf(materia)].insert_nota(nota);
+    save_databank();
     notifyListeners();
   }
 
   void insert_presenca(PresencaTipo tipo, Presenca presenca, Materia materia) {
     materias[materias.indexOf(materia)].insert_presenca(presenca);
+    save_databank();
     notifyListeners();
   }
 
   void insert_materia(Materia materia) {
     materia.id = materias.length + 1;
     materias.add(materia);
+    save_databank();
     notifyListeners();
   }
 }

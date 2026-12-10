@@ -21,6 +21,43 @@ class Materia {
   String status = StatusMateria.Cursando.name;
   List<int> diasaula;
 
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'nome': nome,
+    'professor': professor,
+    'cargadiaria': cargadiaria,
+    'cargatotal': cargatotal,
+    'mediaminima': mediaminima,
+    'mediamaxima': mediamaxima,
+    'percentual_falta': percentual_falta,
+    'status': status,
+    'diasaula': diasaula,
+    'notas': notas.map((n) => n.toMap()).toList(),
+    'presencas': presencas.map((p) => p.toMap()).toList(),
+  };
+
+  factory Materia.fromMap(Map m) {
+    final materia = Materia(
+      id: m['id'],
+      nome: m['nome'],
+      professor: m['professor'],
+      cargadiaria: m['cargadiaria'],
+      cargatotal: m['cargatotal'],
+      mediaminima: m['mediaminima'],
+      diasaula: List<int>.from(m['diasaula']),
+      percentual_falta: m['percentual_falta'],
+    );
+    materia.mediamaxima = m['mediamaxima'];
+    materia.status = m['status'];
+    materia.notas = (m['notas'] as List)
+        .map((n) => Nota.fromMap(Map.from(n)))
+        .toList();
+    materia.presencas = (m['presencas'] as List)
+        .map((p) => Presenca.fromMap(Map.from(p)))
+        .toList();
+    return materia;
+  }
+
   int diasDeAula() {
     if (cargadiaria <= 0) return 0;
     return (cargatotal / cargadiaria).ceil();
@@ -128,6 +165,21 @@ class Presenca {
   int materia_id;
   DateTime data;
   PresencaTipo tipo;
+
+    Map<String, dynamic> toMap() => {
+        'id': id,
+        'materia_id': materia_id,
+        'data': data.toIso8601String(),
+        'tipo': tipo.name,
+      };
+
+  factory Presenca.fromMap(Map m) => Presenca(
+        id: m['id'],
+        materia_id: m['materia_id'],
+        data: DateTime.parse(m['data']),
+        tipo: PresencaTipo.values.byName(m['tipo']),
+      );
+
   Presenca({
     this.id,
     required this.materia_id,
@@ -144,6 +196,26 @@ class Nota {
   double nota;
   String tipo;
   DateTime data;
+
+    Map<String, dynamic> toMap() => {
+        'id': id,
+        'materia_id': materia_id,
+        'nome': nome,
+        'peso': peso,
+        'nota': nota,
+        'tipo': tipo,
+        'data': data.toIso8601String(),
+      };
+
+  factory Nota.fromMap(Map m) => Nota(
+        id: m['id'],
+        materia_id: m['materia_id'],
+        nome: m['nome'],
+        peso: m['peso'],
+        nota: m['nota'],
+        tipo: m['tipo'],
+        data: DateTime.parse(m['data']),
+      );
 
   Nota({
     this.id,
