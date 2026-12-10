@@ -85,4 +85,10 @@ class AppSession extends ChangeNotifier {
     save_databank();
     notifyListeners();
   }
+
+  void remove_materia(Materia materia) {
+    materias.remove(materia);
+    save_databank();
+    notifyListeners();
+  }
 }

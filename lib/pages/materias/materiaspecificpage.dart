@@ -67,12 +67,20 @@ class _MateriaspecificpageState extends State<Materiaspecificpage> {
           SpeedDialChild(
             onTap: () {
               _session.endmateria(materia);
-              SnackBar(content: Text("Matéria Concluida"));
               Navigator.pop(context);
             },
             shape: CircleBorder(),
             backgroundColor: Colors.green,
             child: Icon(Icons.check),
+          ),
+          SpeedDialChild(
+            onTap: () {
+              _session.remove_materia(materia);
+              Navigator.pop(context);
+            },
+            shape: CircleBorder(),
+            backgroundColor: Colors.red,
+            child: Icon(Icons.remove),
           ),
         ],
         child: Icon(Icons.more_horiz),
