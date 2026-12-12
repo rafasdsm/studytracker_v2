@@ -1,6 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:studytracker_v2/components/bottomnavbar.dart';
+import 'package:studytracker_v2/pages/materia/specific_materia.dart';
+
+/*
+To do:
+
+materiacard()
+-> No progress bar, colocar o valor relativo a quantidade de dias que a pessoa tem que ir e não faltas
+-> Linkar as materias com os cards
+
+Filtros
+-> Fazer com que o sistema pesquise tanto por texto quanto pelos botões
+-> cursando = true -> lista todos os cursnado
+-> if cursando = true && text = "rafael" -> lista todos os cursando com rafael tanto como professor quanto matéria
+
+*/
 
 class MateriaPage extends StatefulWidget {
   MateriaPage({super.key});
@@ -97,7 +112,14 @@ class _MateriaPageState extends State<MateriaPage> {
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
                 ),
                 IconButton(
-                  onPressed: null,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => SpecificMateriaPage(),
+                      ),
+                    );
+                  },
                   icon: Icon(Icons.arrow_right_rounded, color: Colors.black),
                 ),
               ],

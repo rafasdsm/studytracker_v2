@@ -11,7 +11,11 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
-    double screenheight = MediaQuery.sizeOf(context).height;
+    List<Widget> lista = [
+      materialistviewcard(),
+      materialistviewcard(),
+      materialistviewcard(),
+    ];
     return Scaffold(
       bottomNavigationBar: BottomNavBar(),
       body: SafeArea(
@@ -22,12 +26,12 @@ class _HomePageState extends State<HomePage> {
             children: [
               mateira_geral_cardcontainers(),
               Expanded(
-                child: ListView(
-                  children: [
-                    materialistviewcard(),
-                    materialistviewcard(),
-                    materialistviewcard(),
-                  ],
+                child: ListView.separated(
+                  itemCount: lista.length,
+                  itemBuilder: (context, index) {
+                    return lista[index];
+                  },
+                  separatorBuilder: (context, index) => SizedBox(height: 20),
                 ),
               ),
             ],
@@ -39,31 +43,29 @@ class _HomePageState extends State<HomePage> {
 
   Expanded materialistviewcard() {
     return Expanded(
-      child: Container(
-        child: Column(
-          spacing: 10,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  "Cálculo II",
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  "8.2",
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [Text("Faltas: 4 de 16"), Text("25%")],
-            ),
-            LinearProgressIndicator(value: 0.2, color: Colors.green),
-          ],
-        ),
+      child: Column(
+        spacing: 10,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                "Cálculo II",
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              Text(
+                "8.2",
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [Text("Faltas: 4 de 16"), Text("25%")],
+          ),
+          LinearProgressIndicator(value: 0.2, color: Colors.green),
+        ],
       ),
     );
   }

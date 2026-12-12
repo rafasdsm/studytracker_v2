@@ -14,7 +14,7 @@ dependencies:
   google_mobile_ads: ^9.2.0
   marqueer: ^2.7.0
   material_ui: ^1.11.0
-  uuid: ^4.6.0
+  uuid: ^4.7.0
   flutter_localizations:
     sdk: flutter
   intl: any

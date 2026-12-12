@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/pages/home_page.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // WidgetsFlutterBinding.ensureInitialized();
 
   runApp(MainApp());
 }
