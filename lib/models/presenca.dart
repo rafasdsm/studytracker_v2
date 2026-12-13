@@ -3,9 +3,14 @@ import 'package:uuid/uuid.dart';
 enum PresencaTipo { Falta, FaltaJustificada, Presenca }
 
 class Presenca {
-  late final id = Uuid().v4();
+  final String? id;
   String materiaid;
   PresencaTipo tipo;
   DateTime data;
-  Presenca({required this.materiaid, required this.tipo, required this.data});
+  Presenca({
+    String? id,
+    required this.materiaid,
+    required this.tipo,
+    required this.data,
+  }) : id = id ?? Uuid().v4();
 }

@@ -5,7 +5,7 @@ import 'package:uuid/uuid.dart';
 enum StatusMateria { Cursando, Aprovado, Reprovado }
 
 class Materia {
-  late final id = Uuid().v4();
+  final String id;
   String nome;
   String professor;
   List<Nota> notas;
@@ -139,6 +139,7 @@ class Materia {
   }
 
   Materia({
+    String? id,
     required this.nome,
     required this.diassemana,
     required this.professor,
@@ -148,7 +149,8 @@ class Materia {
     List<Nota>? notas,
     List<Presenca>? presencas,
     double? percentual_falta,
-  }) : notas = notas ?? [],
+  }) : id = id ?? Uuid().v4(),
+       notas = notas ?? [],
        presencas = presencas ?? [],
        percentual_falta = percentual_falta ?? 0;
 }

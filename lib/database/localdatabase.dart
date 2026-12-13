@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:studytracker_v2/database/database.dart';
 import 'package:studytracker_v2/models/materia.dart';
 import 'package:studytracker_v2/models/notas.dart';
 import 'package:studytracker_v2/models/presenca.dart';
@@ -8,6 +9,7 @@ class AppSession extends ValueNotifier {
   factory AppSession() => _instance;
   AppSession._() : super(null);
   List<Materia> materias = [];
+  final hive = HiveDataBase();
 
   int faltas_geral() {
     int gerais = 0;
@@ -33,17 +35,22 @@ class AppSession extends ValueNotifier {
 
   void insert_materia(Materia materia) {
     materias.add(materia);
+    hive.store(materias);
     notifyListeners();
   }
 
   // Passa pelo método da Materia para que o status seja recalculado.
   void insert_presenca(Presenca presenca, Materia materia) {
     materia.insert_presenca(presenca);
+    hive.store(materias);
+
     notifyListeners();
   }
 
   void insert_nota(Nota nota, Materia materia) {
     materia.insert_nota(nota);
+    hive.store(materias);
+
     notifyListeners();
   }
 }

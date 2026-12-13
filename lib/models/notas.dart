@@ -7,7 +7,7 @@ enum NotaTipo {
 }
 
 class Nota {
-  late final id = Uuid().v4();
+  final String? id;
   String materia_id;
   String nome;
   double nota;
@@ -16,11 +16,12 @@ class Nota {
   NotaTipo tipo;
   
   Nota({
-    required this.materia_id,
-    required this.nome,
-    required this.nota,
-    required this.peso,
-    required this.data,
-    required this.tipo,
-  });
+  String? id,
+  required this.materia_id,
+  required this.nome,
+  required this.nota,
+  required this.peso,
+  required this.data,
+  required this.tipo,
+}) : id = id ?? Uuid().v4();
 }

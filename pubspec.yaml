@@ -10,7 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_speed_dial: ^8.0.0
-  hive_ce_flutter: ^2.0.0
+  hive_ce_flutter: ^2.6.2
   google_mobile_ads: ^9.2.0
   marqueer: ^2.7.0
   material_ui: ^1.11.0
@@ -21,6 +21,8 @@ dependencies:
 
   cupertino_ui: any
   hive_ce: ^2.24.0
+  hive_ce_generator: ^1.12.2
+  build_runner: ^2.17.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
