@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/components/bottomnavbar.dart';
+import 'package:studytracker_v2/database/localdatabase.dart';
+import 'package:studytracker_v2/models/materia.dart';
+import 'package:studytracker_v2/pages/presencainput_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -9,13 +12,28 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  final AppSession _session = AppSession();
+
+  List<Widget> generate_materia_card() {
+    List<Widget> lista = [];
+    for (Materia materia in _session.materias) {
+      lista.add(
+        materialistviewcard(
+          materia.nome,
+          materia.media(),
+          materia.faltas(),
+          materia.limitefalta(),
+          (materia.percentual_falta * 100).ceil(),
+          materia.percentual_presenca_atual(),
+        ),
+      );
+    }
+    return lista;
+  }
+
   @override
   Widget build(BuildContext context) {
-    List<Widget> lista = [
-      materialistviewcard(),
-      materialistviewcard(),
-      materialistviewcard(),
-    ];
+    List<Widget> lista = generate_materia_card();
     return Scaffold(
       bottomNavigationBar: BottomNavBar(),
       body: SafeArea(
@@ -24,6 +42,7 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             spacing: 20,
             children: [
+              //presencahojecard(false, context),
               mateira_geral_cardcontainers(),
               Expanded(
                 child: ListView.separated(
@@ -41,7 +60,14 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Expanded materialistviewcard() {
+  Expanded materialistviewcard(
+    String nome,
+    double media,
+    int falta,
+    int limiteFalta,
+    int percentual,
+    double percentualPresencaAtual,
+  ) {
     return Expanded(
       child: Column(
         spacing: 10,
@@ -51,20 +77,26 @@ class _HomePageState extends State<HomePage> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
-                "Cálculo II",
+                nome,
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               Text(
-                "8.2",
+                media.toStringAsFixed(1),
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
             ],
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [Text("Faltas: 4 de 16"), Text("25%")],
+            children: [
+              Text("Faltas: $falta de $limiteFalta"),
+              Text("$percentual%"),
+            ],
           ),
-          LinearProgressIndicator(value: 0.2, color: Colors.green),
+          LinearProgressIndicator(
+            value: percentualPresencaAtual,
+            color: Colors.green,
+          ),
         ],
       ),
     );
@@ -94,7 +126,7 @@ class _HomePageState extends State<HomePage> {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             Text(
-              "5",
+              _session.materias.length.toString(),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: Colors.deepPurple,
@@ -133,7 +165,9 @@ class _HomePageState extends State<HomePage> {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             Text(
-              "10",
+              _session.media_geral() > 0
+                  ? _session.media_geral().ceilToDouble().toStringAsFixed(1)
+                  : "0",
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -163,7 +197,7 @@ class _HomePageState extends State<HomePage> {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             Text(
-              "10",
+              _session.faltas_geral().toString(),
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,

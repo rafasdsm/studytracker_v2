@@ -1,8 +1,12 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/widgets.dart';
+import 'package:studytracker_v2/database/localdatabase.dart';
+import 'package:studytracker_v2/models/materia.dart';
+import 'package:studytracker_v2/models/notas.dart';
 
 class NotaInputPage extends StatefulWidget {
-  NotaInputPage({super.key});
+  final Materia materia;
+  const NotaInputPage({required this.materia, super.key});
 
   @override
   State<NotaInputPage> createState() => _NotaInputPageState();
@@ -15,6 +19,7 @@ class _NotaInputPageState extends State<NotaInputPage> {
   DateTime hoje = DateTime.now();
   final _cansave = ValueNotifier<bool>(false);
   final avaliacaotipo = ValueNotifier<int>(0);
+  final _session = AppSession();
 
   void check_cansave() {
     if (_nomenota.text.isEmpty || _nota.text.isEmpty || _peso.text.isEmpty) {
@@ -24,15 +29,43 @@ class _NotaInputPageState extends State<NotaInputPage> {
     }
   }
 
-  void save_nota(context) {
-    print(
-      "Avaliação: ${_nomenota.text}\nNota: ${_nota.text}\nPeso: ${_peso.text}\nData: ${_datanota.value}\nTipo ${avaliacaotipo.value}",
+  void save_nota(context) async {
+    Materia materia = widget.materia;
+    NotaTipo tipo;
+    if (avaliacaotipo == 0) {
+      tipo = NotaTipo.Prova;
+    } else if (avaliacaotipo == 1) {
+      tipo = NotaTipo.Trabalho;
+    } else {
+      tipo = NotaTipo.Seminario;
+    }
+    _session.insert_nota(
+      Nota(
+        materia_id: materia.id,
+        nome: _nomenota.text,
+        nota: double.parse(_nota.text),
+        peso: int.parse(_peso.text),
+        data: DateFormat('dd/MM/yyyy').parse(_datanota.value),
+        tipo: tipo,
+      ),
+      materia,
     );
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Nota adicionada com sucesso!"),
+        backgroundColor: Colors.green,
+        behavior: SnackBarBehavior.floating,
+        duration: Duration(seconds: 2),
+      ),
+    );
+    // esperar um tempo para fazer o pop
+    await Future.delayed(Duration(seconds: 1));
     Navigator.pop(context);
   }
 
-  String date_tostring(DateTime _data) {
-    return "${_data.day}/${_data.month}/${_data.year}";
+  String date_tostring(DateTime data) {
+    return "${data.day}/${data.month}/${data.year}";
   }
 
   late final ValueNotifier<String> _datanota = ValueNotifier<String>(

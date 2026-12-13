@@ -1,11 +1,10 @@
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studytracker_v2/database/page_controller.dart';
 import 'package:studytracker_v2/pages/home_page.dart';
 import 'package:studytracker_v2/pages/materia/materia_page.dart';
 
 class BottomNavBar extends StatefulWidget {
-  BottomNavBar({super.key});
+  const BottomNavBar({super.key});
 
   @override
   State<BottomNavBar> createState() => _BottomNavBarState();
@@ -28,9 +27,15 @@ class _BottomNavBarState extends State<BottomNavBar> {
                 pageindexcontroller.toggle_page(0);
               });
               if (pageindex != 0) {
+
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => HomePage()),
+                  PageRouteBuilder(
+                    pageBuilder: (context, animation, secondaryAnimation) =>
+                        HomePage(),
+                    transitionDuration: Duration.zero,
+                    reverseTransitionDuration: Duration.zero,
+                  ),
                 );
               }
             },
@@ -45,9 +50,15 @@ class _BottomNavBarState extends State<BottomNavBar> {
                 pageindexcontroller.toggle_page(1);
               });
               if (pageindex != 1) {
+
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => MateriaPage()),
+                  PageRouteBuilder(
+                    pageBuilder: (context, animation, secondaryAnimation) =>
+                        MateriaPage(),
+                    transitionDuration: Duration.zero,
+                    reverseTransitionDuration: Duration.zero,
+                  ),
                 );
               }
             },

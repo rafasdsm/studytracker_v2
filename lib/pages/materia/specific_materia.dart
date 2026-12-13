@@ -1,10 +1,15 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/widgets.dart';
-import 'package:studytracker_v2/pages/materia/presencainput_page.dart';
-import 'package:studytracker_v2/pages/materia/notainput_page.dart';
+import 'package:studytracker_v2/database/localdatabase.dart';
+import 'package:studytracker_v2/models/materia.dart';
+import 'package:studytracker_v2/models/notas.dart';
+import 'package:studytracker_v2/models/presenca.dart';
+import 'package:studytracker_v2/pages/presencainput_page.dart';
+import 'package:studytracker_v2/pages/notainput_page.dart';
+import 'package:intl/intl.dart';
 
 class SpecificMateriaPage extends StatefulWidget {
-  SpecificMateriaPage({super.key});
+  final Materia materia;
+  const SpecificMateriaPage({required this.materia, super.key});
 
   @override
   State<SpecificMateriaPage> createState() => _SpecificMateriaPageState();
@@ -12,9 +17,34 @@ class SpecificMateriaPage extends StatefulWidget {
 
 class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
   ValueNotifier<int> swich_index = ValueNotifier<int>(0);
+  final _session = AppSession();
 
   @override
   Widget build(BuildContext context) {
+    final Materia _materia = widget.materia;
+    List<Widget> build_notacard() {
+      List<Widget> lista = [];
+
+      for (Nota nota in _materia.notas) {
+        lista.add(notacard(nota));
+      }
+
+      return lista;
+    }
+
+    List<Widget> build_faltacard() {
+      List<Widget> lista = [];
+
+      for (Presenca presenca in _materia.presencas) {
+        if (presenca.tipo == PresencaTipo.Falta ||
+            presenca.tipo == PresencaTipo.FaltaJustificada) {
+          lista.add(falta_card(presenca));
+        }
+      }
+
+      return lista;
+    }
+
     return Scaffold(
       appBar: AppBar(),
       bottomNavigationBar: BottomAppBar(
@@ -27,7 +57,12 @@ class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => NotaInputPage()),
+                  PageRouteBuilder(
+                    pageBuilder: (context, animation, secondaryAnimation) =>
+                        NotaInputPage(materia: _materia),
+                    transitionDuration: Duration.zero,
+                    reverseTransitionDuration: Duration.zero,
+                  ),
                 );
               },
               child: Container(
@@ -58,7 +93,12 @@ class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => PresencaInputPage()),
+                  PageRouteBuilder(
+                    pageBuilder: (context, animation, secondaryAnimation) =>
+                        PresencaInputPage(materia: _materia),
+                    transitionDuration: Duration.zero,
+                    reverseTransitionDuration: Duration.zero,
+                  ),
                 );
               },
               child: Container(
@@ -91,76 +131,67 @@ class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Column(
-            spacing: 20,
-            children: [
-              Row(
-                spacing: 10,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [mediacard(), faltacard()],
-              ),
+          child: ValueListenableBuilder(
+            valueListenable: _session,
+            builder: (context, value, child) {
+              return Column(
+                spacing: 20,
+                children: [
+                  Row(
+                    spacing: 10,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [mediacard(_materia), faltacard(_materia)],
+                  ),
 
-              Expanded(
-                child: ValueListenableBuilder(
-                  valueListenable: swich_index,
-                  builder: (context, value, child) {
-                    // dá para adicionar a lista que vai ser renderizada aqui
-                    // fazer com que coloque uma sizedbox no final
+                  Expanded(
+                    child: ValueListenableBuilder(
+                      valueListenable: swich_index,
+                      builder: (context, value, child) {
+                        // dá para adicionar a lista que vai ser renderizada aqui
+                        // fazer com que coloque uma sizedbox no final
 
-                    List<Widget> faltas = [
-                      falta_card(),
-                      falta_card(),
-                      falta_card(),
-                      falta_card(),
-                      falta_card(),
-                    ];
-                    List<Widget> notas = [
-                      notacard(),
-                      notacard(),
-                      notacard(),
-                      notacard(),
-                      notacard(),
-                    ];
+                        List<Widget> faltas = build_faltacard();
+                        List<Widget> notas = build_notacard();
 
-                    List<Widget> selected_list = swich_index.value == 0
-                        ? notas
-                        : faltas;
+                        List<Widget> selectedList = swich_index.value == 0
+                            ? notas
+                            : faltas;
 
-                    return Column(
-                      children: [
-                        filtercontainer(),
-                        SizedBox(height: 20),
-                        Expanded(
-                          child: ListView.separated(
-                            itemBuilder: (context, index) {
-                              if (selected_list.length - 1 == index) {
-                                List<Widget> lista = selected_list;
-                                lista.add(SizedBox(height: 30));
-                                return Column(
-                                  children: [lista[index], lista[index + 1]],
-                                );
-                              }
-                              return selected_list[index];
-                            },
-                            separatorBuilder: (context, index) {
-                              return SizedBox(height: 10);
-                            },
-                            itemCount: selected_list.length,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ],
+                        return Column(
+                          children: [
+                            filtercontainer(),
+                            SizedBox(height: 20),
+                            Expanded(
+                              child: ListView.separated(
+                                itemBuilder: (context, index) {
+                                  return selectedList[index];
+                                },
+                                separatorBuilder: (context, index) {
+                                  return SizedBox(height: 10);
+                                },
+                                itemCount: selectedList.length,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  Container falta_card() {
+  Container falta_card(Presenca _presenca) {
+    String data = DateFormat('dd/MM/yyyy').format(_presenca.data);
+    String tipo = _presenca.tipo.name;
+    Color cor = _presenca.tipo == PresencaTipo.Falta
+        ? Colors.red
+        : Colors.redAccent.shade200;
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
@@ -172,14 +203,14 @@ class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "18/10/2020",
+              data,
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             Text(
-              "Sem justificativa",
+              tipo,
               style: TextStyle(
                 fontSize: 20,
-                color: Colors.red,
+                color: cor,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -189,7 +220,12 @@ class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
     );
   }
 
-  Container notacard() {
+  Container notacard(Nota nota) {
+    String nome = nota.nome;
+    String data = DateFormat('dd/MM/yyyy').format(nota.data);
+    int peso = nota.peso;
+    double notavalor = nota.nota;
+    String notatipo = nota.tipo.name;
     return Container(
       decoration: BoxDecoration(
         color: Colors.grey.shade200,
@@ -205,14 +241,14 @@ class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Prova NP1",
+                  "$notatipo | $nome",
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
-                Text("12/10/2025 | Peso 1", style: TextStyle(fontSize: 16)),
+                Text("$data | Peso $peso", style: TextStyle(fontSize: 16)),
               ],
             ),
             Text(
-              "8.4",
+              notavalor.toStringAsFixed(1),
               style: TextStyle(
                 fontSize: 25,
                 color: Colors.deepPurple,
@@ -245,9 +281,7 @@ class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
     return Expanded(
       child: GestureDetector(
         onTap: () {
-          setState(() {
-            swich_index.value = index;
-          });
+          swich_index.value = index;
         },
         child: Container(
           decoration: BoxDecoration(
@@ -269,7 +303,12 @@ class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
     );
   }
 
-  Expanded faltacard() {
+  Expanded faltacard(Materia _materia) {
+    Color cor = _materia.faltas() <= _materia.limitefalta()
+        ? Colors.green
+        : Colors.red.shade200;
+    String limite_falta = _materia.limitefalta().toString();
+    String falta = _materia.faltas().toString();
     return Expanded(
       child: Container(
         decoration: BoxDecoration(
@@ -290,15 +329,15 @@ class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "8",
+                    falta,
                     style: TextStyle(
                       fontSize: 25,
                       fontWeight: FontWeight.bold,
-                      color: Colors.deepPurple,
+                      color: cor,
                     ),
                   ),
                   Text(
-                    "/10",
+                    "/$limite_falta",
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w400),
                   ),
                 ],
@@ -310,7 +349,10 @@ class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
     );
   }
 
-  Expanded mediacard() {
+  Expanded mediacard(Materia _materia) {
+    Color cor = _materia.media() >= _materia.media_minima
+        ? Colors.green
+        : Colors.redAccent.shade200;
     return Expanded(
       child: Container(
         decoration: BoxDecoration(
@@ -333,11 +375,13 @@ class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "8.2",
+                    _materia.media() > 0
+                        ? _materia.media().toStringAsFixed(1)
+                        : "0",
                     style: TextStyle(
                       fontSize: 25,
                       fontWeight: FontWeight.bold,
-                      color: Colors.deepPurple,
+                      color: cor,
                     ),
                   ),
                   Text(
