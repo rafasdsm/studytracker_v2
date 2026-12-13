@@ -21,31 +21,42 @@ class _NotaInputPageState extends State<NotaInputPage> {
   final avaliacaotipo = ValueNotifier<int>(0);
   final _session = AppSession();
 
+  // aceita vírgula como separador decimal (teclado pt-BR)
+  double? _toDouble(String text) =>
+      double.tryParse(text.trim().replaceAll(',', '.'));
+
   void check_cansave() {
-    if (_nomenota.text.isEmpty || _nota.text.isEmpty || _peso.text.isEmpty) {
-      _cansave.value = false;
-    } else {
-      _cansave.value = true;
-    }
+    final nota = _toDouble(_nota.text);
+    final peso = int.tryParse(_peso.text.trim());
+    _cansave.value =
+        _nomenota.text.trim().isNotEmpty &&
+        nota != null &&
+        nota >= 0 &&
+        nota <= 10 &&
+        peso != null &&
+        peso > 0;
   }
 
   void save_nota(context) async {
     Materia materia = widget.materia;
     NotaTipo tipo;
-    if (avaliacaotipo == 0) {
+    // antes comparava o ValueNotifier com int (sempre falso): tudo virava Seminário
+    if (avaliacaotipo.value == 0) {
       tipo = NotaTipo.Prova;
-    } else if (avaliacaotipo == 1) {
+    } else if (avaliacaotipo.value == 1) {
       tipo = NotaTipo.Trabalho;
     } else {
       tipo = NotaTipo.Seminario;
     }
+    // desabilita o botão para um segundo toque não duplicar a nota
+    _cansave.value = false;
     _session.insert_nota(
       Nota(
         materia_id: materia.id,
-        nome: _nomenota.text,
-        nota: double.parse(_nota.text),
-        peso: int.parse(_peso.text),
-        data: DateFormat('dd/MM/yyyy').parse(_datanota.value),
+        nome: _nomenota.text.trim(),
+        nota: _toDouble(_nota.text)!,
+        peso: int.parse(_peso.text.trim()),
+        data: hoje,
         tipo: tipo,
       ),
       materia,
@@ -61,11 +72,12 @@ class _NotaInputPageState extends State<NotaInputPage> {
     );
     // esperar um tempo para fazer o pop
     await Future.delayed(Duration(seconds: 1));
+    if (!context.mounted) return;
     Navigator.pop(context);
   }
 
   String date_tostring(DateTime data) {
-    return "${data.day}/${data.month}/${data.year}";
+    return DateFormat('dd/MM/yyyy').format(data);
   }
 
   late final ValueNotifier<String> _datanota = ValueNotifier<String>(
@@ -74,12 +86,13 @@ class _NotaInputPageState extends State<NotaInputPage> {
 
   @override
   void dispose() {
-    // TODO: implement dispose
-    super.dispose();
     _datanota.dispose();
     _nomenota.dispose();
     _peso.dispose();
     _nota.dispose();
+    _cansave.dispose();
+    avaliacaotipo.dispose();
+    super.dispose();
   }
 
   @override
@@ -216,22 +229,21 @@ class _NotaInputPageState extends State<NotaInputPage> {
       builder: (context, value, child) {
         return GestureDetector(
           onTap: () => _cansave.value == true ? save_nota(context) : null,
-          child: Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: value == true ? Colors.deepPurple : Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              alignment: Alignment.center,
-              child: Padding(
-                padding: const EdgeInsets.all(10.0),
-                child: Text(
-                  "Salvar",
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: value == true ? Colors.white : Colors.black,
-                  ),
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: value == true ? Colors.deepPurple : Colors.grey.shade300,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            alignment: Alignment.center,
+            child: Padding(
+              padding: const EdgeInsets.all(10.0),
+              child: Text(
+                "Salvar",
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: value == true ? Colors.white : Colors.black,
                 ),
               ),
             ),
@@ -252,12 +264,14 @@ class _NotaInputPageState extends State<NotaInputPage> {
                 onTap: () async {
                   final data = await showDatePicker(
                     context: context,
+                    initialDate: hoje,
                     firstDate: DateTime(1900),
                     lastDate: DateTime.now(),
                     initialEntryMode: DatePickerEntryMode.calendarOnly,
                   );
 
                   if (data != null) {
+                    hoje = data;
                     _datanota.value = date_tostring(data);
                   }
                 },

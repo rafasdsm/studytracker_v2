@@ -9,7 +9,6 @@ class AppSession extends ValueNotifier {
   AppSession._() : super(null);
   List<Materia> materias = [];
 
-
   int faltas_geral() {
     int gerais = 0;
     for (Materia materia in materias) {
@@ -18,12 +17,18 @@ class AppSession extends ValueNotifier {
     return gerais;
   }
 
+  // Média apenas das matérias que já têm nota. Antes dividia por todas as
+  // matérias (inclusive vazias) e dava NaN quando não havia nenhuma.
   double media_geral() {
     double medias = 0;
+    int cont = 0;
     for (Materia materia in materias) {
+      if (materia.notas.isEmpty) continue;
       medias += materia.media();
+      cont++;
     }
-    return (medias / materias.length);
+    if (cont == 0) return 0;
+    return medias / cont;
   }
 
   void insert_materia(Materia materia) {
@@ -31,13 +36,14 @@ class AppSession extends ValueNotifier {
     notifyListeners();
   }
 
+  // Passa pelo método da Materia para que o status seja recalculado.
   void insert_presenca(Presenca presenca, Materia materia) {
-    materias[materias.indexOf(materia)].presencas.add(presenca);
+    materia.insert_presenca(presenca);
     notifyListeners();
   }
 
   void insert_nota(Nota nota, Materia materia) {
-    materias[materias.indexOf(materia)].notas.add(nota);
+    materia.insert_nota(nota);
     notifyListeners();
   }
 }

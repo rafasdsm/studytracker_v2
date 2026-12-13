@@ -25,7 +25,10 @@ class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
     List<Widget> build_notacard() {
       List<Widget> lista = [];
 
-      for (Nota nota in _materia.notas) {
+      // mais recentes primeiro
+      final ordenadas = List<Nota>.from(_materia.notas)
+        ..sort((a, b) => b.data.compareTo(a.data));
+      for (Nota nota in ordenadas) {
         lista.add(notacard(nota));
       }
 
@@ -35,7 +38,10 @@ class _SpecificMateriaPageState extends State<SpecificMateriaPage> {
     List<Widget> build_faltacard() {
       List<Widget> lista = [];
 
-      for (Presenca presenca in _materia.presencas) {
+      // mais recentes primeiro
+      final ordenadas = List<Presenca>.from(_materia.presencas)
+        ..sort((a, b) => b.data.compareTo(a.data));
+      for (Presenca presenca in ordenadas) {
         if (presenca.tipo == PresencaTipo.Falta ||
             presenca.tipo == PresencaTipo.FaltaJustificada) {
           lista.add(falta_card(presenca));

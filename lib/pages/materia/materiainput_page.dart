@@ -43,39 +43,47 @@ class _MateriaInputPageState extends State<MateriaInputPage> {
     return diassemana;
   }
 
+  // aceita vírgula como separador decimal (teclado pt-BR)
+  double? _toDouble(String text) =>
+      double.tryParse(text.trim().replaceAll(',', '.'));
+
   void check_cansave() {
     setState(() {
-      if (_materianome.text.isNotEmpty &&
-          _professor.text.isNotEmpty &&
-          _cargadiaria.text.isNotEmpty &&
-          _cargatotal.text.isNotEmpty &&
-          _mediaminima.text.isNotEmpty &&
-          _percentual.text.isNotEmpty &&
-          _diassemana.value.contains(true)) {
-        if (int.parse(_cargatotal.text) >= int.parse(_cargadiaria.text) &&
-            double.parse(_mediaminima.text) > 0 &&
-            int.parse(_percentual.text) > 0) {
-          cansave.value = true;
-        } else {
-          cansave.value = false;
-        }
-      } else {
-        cansave.value = false;
-      }
+      final cargatotal = int.tryParse(_cargatotal.text.trim());
+      final cargadiaria = int.tryParse(_cargadiaria.text.trim());
+      final mediaminima = _toDouble(_mediaminima.text);
+      final percentual = _toDouble(_percentual.text);
+
+      cansave.value =
+          _materianome.text.trim().isNotEmpty &&
+          _professor.text.trim().isNotEmpty &&
+          _diassemana.value.contains(true) &&
+          cargatotal != null &&
+          cargadiaria != null &&
+          mediaminima != null &&
+          percentual != null &&
+          cargadiaria > 0 && // evita divisão por zero
+          cargatotal >= cargadiaria &&
+          mediaminima > 0 &&
+          mediaminima <= 10 &&
+          percentual >= 0 &&
+          percentual <= 100;
     });
   }
 
   void save_materia(context) async {
     if (cansave.value) {
+      // desabilita o botão para um segundo toque não duplicar a matéria
+      cansave.value = false;
       _session.insert_materia(
         Materia(
-          nome: _materianome.text,
+          nome: _materianome.text.trim(),
           diassemana: normalize_weekday(),
-          professor: _professor.text,
-          cargadiaria: int.parse(_cargadiaria.text),
-          cargatotal: int.parse(_cargatotal.text),
-          percentual_falta: (double.parse(_percentual.text) / 100),
-          media_minima: double.parse(_mediaminima.text),
+          professor: _professor.text.trim(),
+          cargadiaria: int.parse(_cargadiaria.text.trim()),
+          cargatotal: int.parse(_cargatotal.text.trim()),
+          percentual_falta: (_toDouble(_percentual.text)! / 100),
+          media_minima: _toDouble(_mediaminima.text)!,
         ),
       );
       // fazer um snac bar aparecendo que criou adicionou a materia
@@ -90,6 +98,7 @@ class _MateriaInputPageState extends State<MateriaInputPage> {
       // esperar um tempo para fazer o pop
       await Future.delayed(Duration(seconds: 1));
 
+      if (!context.mounted) return;
       Navigator.pop(context);
     }
   }
@@ -194,7 +203,7 @@ class _MateriaInputPageState extends State<MateriaInputPage> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   hintText: "EX: 25",
-                  labelText: "Percentual mínimo de presença (%)",
+                  labelText: "Percentual máximo de faltas (%)",
                 ),
               ),
             ),
@@ -260,7 +269,8 @@ class _MateriaInputPageState extends State<MateriaInputPage> {
     return GestureDetector(
       onTap: () {
         setState(() {
-          List<bool> listcopy = _diassemana.value;
+          // cópia: alterar a mesma lista não dispara o ValueNotifier
+          List<bool> listcopy = List<bool>.from(_diassemana.value);
           listcopy[diasstringIndex] = listcopy[diasstringIndex] == false
               ? true
               : false;
@@ -268,23 +278,21 @@ class _MateriaInputPageState extends State<MateriaInputPage> {
         });
         check_cansave();
       },
-      child: Expanded(
-        child: Container(
-          decoration: BoxDecoration(
-            color: selected == false
-                ? Colors.grey.shade200
-                : Colors.deepPurpleAccent,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-            child: Text(
-              dia,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-                color: selected == false ? Colors.black : Colors.white,
-              ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: selected == false
+              ? Colors.grey.shade200
+              : Colors.deepPurpleAccent,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+          child: Text(
+            dia,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+              color: selected == false ? Colors.black : Colors.white,
             ),
           ),
         ),

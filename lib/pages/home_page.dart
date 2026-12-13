@@ -23,7 +23,7 @@ class _HomePageState extends State<HomePage> {
           materia.media(),
           materia.faltas(),
           materia.limitefalta(),
-          (materia.percentual_falta * 100).ceil(),
+          (materia.percentual_falta * 100).round(),
           materia.percentual_presenca_atual(),
         ),
       );
@@ -33,34 +33,41 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    List<Widget> lista = generate_materia_card();
     return Scaffold(
       bottomNavigationBar: BottomNavBar(),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10.0),
-          child: Column(
-            spacing: 20,
-            children: [
-              //presencahojecard(false, context),
-              mateira_geral_cardcontainers(),
-              Expanded(
-                child: ListView.separated(
-                  itemCount: lista.length,
-                  itemBuilder: (context, index) {
-                    return lista[index];
-                  },
-                  separatorBuilder: (context, index) => SizedBox(height: 20),
-                ),
-              ),
-            ],
+          // Escuta a sessão para atualizar quando matérias/faltas/notas mudarem
+          child: ValueListenableBuilder(
+            valueListenable: _session,
+            builder: (context, value, child) {
+              List<Widget> lista = generate_materia_card();
+              return Column(
+                spacing: 20,
+                children: [
+                  //presencahojecard(false, context),
+                  mateira_geral_cardcontainers(),
+                  Expanded(
+                    child: ListView.separated(
+                      itemCount: lista.length,
+                      itemBuilder: (context, index) {
+                        return lista[index];
+                      },
+                      separatorBuilder: (context, index) =>
+                          SizedBox(height: 20),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  Expanded materialistviewcard(
+  Column materialistviewcard(
     String nome,
     double media,
     int falta,
@@ -68,37 +75,35 @@ class _HomePageState extends State<HomePage> {
     int percentual,
     double percentualPresencaAtual,
   ) {
-    return Expanded(
-      child: Column(
-        spacing: 10,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(
-                nome,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              Text(
-                media.toStringAsFixed(1),
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text("Faltas: $falta de $limiteFalta"),
-              Text("$percentual%"),
-            ],
-          ),
-          LinearProgressIndicator(
-            value: percentualPresencaAtual,
-            color: Colors.green,
-          ),
-        ],
-      ),
+    return Column(
+      spacing: 10,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              nome,
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            Text(
+              media.toStringAsFixed(1),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text("Faltas: $falta de $limiteFalta"),
+            Text("$percentual%"),
+          ],
+        ),
+        LinearProgressIndicator(
+          value: percentualPresencaAtual,
+          color: Colors.green,
+        ),
+      ],
     );
   }
 
@@ -166,7 +171,7 @@ class _HomePageState extends State<HomePage> {
             ),
             Text(
               _session.media_geral() > 0
-                  ? _session.media_geral().ceilToDouble().toStringAsFixed(1)
+                  ? _session.media_geral().toStringAsFixed(1)
                   : "0",
               style: TextStyle(
                 fontSize: 20,

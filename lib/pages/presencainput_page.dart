@@ -15,12 +15,22 @@ class _PresencaInputPageState extends State<PresencaInputPage> {
   late final data_select = ValueNotifier<DateTime>(return_alloweddatas());
   final type_presenca = ValueNotifier<int>(0);
   final _session = AppSession();
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    data_select.dispose();
+    type_presenca.dispose();
+    super.dispose();
+  }
 
   String data_to_string(DateTime data) {
     return "${data.day}/${data.month}/${data.year}";
   }
 
   void save(context) async {
+    if (_saving) return; // evita registro duplicado por toque duplo
+    _saving = true;
     Materia _materia = widget.materia;
     PresencaTipo tipo = PresencaTipo.Falta;
     if (type_presenca.value == 0) {
@@ -44,13 +54,18 @@ class _PresencaInputPageState extends State<PresencaInputPage> {
     );
     // esperar um tempo para fazer o pop
     await Future.delayed(Duration(seconds: 1));
+    if (!context.mounted) return;
     Navigator.pop(context);
   }
 
   DateTime return_alloweddatas() {
-    DateTime hoje = DateTime.now();
+    // sem dias cadastrados o while abaixo nunca terminaria
+    if (widget.materia.diassemana.isEmpty) return DateTime.now();
+    DateTime agora = DateTime.now();
+    // só a data (sem hora), para comparar registros do mesmo dia
+    DateTime hoje = DateTime(agora.year, agora.month, agora.day);
     while (widget.materia.diassemana.contains(hoje.weekday) == false) {
-      hoje = hoje.subtract(Duration(days: 1));
+      hoje = DateTime(hoje.year, hoje.month, hoje.day - 1);
     }
     return hoje;
   }
@@ -210,6 +225,7 @@ class _PresencaInputPageState extends State<PresencaInputPage> {
           onTap: () async {
             final data = await showDatePicker(
               context: context,
+              initialDate: data_select.value,
               firstDate: DateTime(1900),
               lastDate: DateTime.now(),
               currentDate: return_alloweddatas(),
@@ -218,7 +234,7 @@ class _PresencaInputPageState extends State<PresencaInputPage> {
               },
             );
             if (data != null) {
-              data_select.value = data;
+              data_select.value = DateTime(data.year, data.month, data.day);
             }
           },
           child: Row(

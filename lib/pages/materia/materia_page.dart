@@ -33,12 +33,13 @@ class _MateriaPageState extends State<MateriaPage> {
     "cursando": false,
     "concluido": false,
   });
+  final busca = ValueNotifier<String>("");
 
   @override
   void dispose() {
-    // TODO: implement dispose
-    super.dispose();
     filtro.dispose();
+    busca.dispose();
+    super.dispose();
   }
 
   @override
@@ -53,7 +54,14 @@ class _MateriaPageState extends State<MateriaPage> {
 
     List<Container> build_cardlist() {
       List<Container> _cardlist = [];
+      final texto = busca.value.trim().toLowerCase();
       for (Materia materia in _session.materias) {
+        // pesquisa por nome da matéria ou do professor, combinada com o filtro
+        if (texto.isNotEmpty &&
+            !materia.nome.toLowerCase().contains(texto) &&
+            !materia.professor.toLowerCase().contains(texto)) {
+          continue;
+        }
         if (filtro.value["todos"]!) {
           _cardlist.add(materiacard(materia));
         } else if (filtro.value["cursando"]! &&
@@ -96,6 +104,7 @@ class _MateriaPageState extends State<MateriaPage> {
                 children: [
                   // para pesquisar
                   TextField(
+                    onChanged: (texto) => busca.value = texto,
                     keyboardType: TextInputType.text,
                     decoration: InputDecoration(
                       hintText: "Pesquisar matéria por nome ou professor",
@@ -198,9 +207,9 @@ class _MateriaPageState extends State<MateriaPage> {
                   ),
 
                   // list de cards de matéiras
-                  ValueListenableBuilder(
-                    valueListenable: filtro,
-                    builder: (context, value, child) {
+                  ListenableBuilder(
+                    listenable: Listenable.merge([filtro, busca]),
+                    builder: (context, child) {
                       List<Container> Cardlist = build_cardlist();
                       return Expanded(
                         child: ListView.separated(

@@ -28,7 +28,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
               });
               if (pageindex != 0) {
 
-                Navigator.push(
+                Navigator.pushReplacement(
                   context,
                   PageRouteBuilder(
                     pageBuilder: (context, animation, secondaryAnimation) =>
@@ -51,7 +51,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
               });
               if (pageindex != 1) {
 
-                Navigator.push(
+                Navigator.pushReplacement(
                   context,
                   PageRouteBuilder(
                     pageBuilder: (context, animation, secondaryAnimation) =>
